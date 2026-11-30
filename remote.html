@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061A3A">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Telecomandă · AIESEC Jeopardy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#037EF3;--navy:#061A3A;--navy-2:#0A2754;--yellow:#FFC845;--green:#00C16E;--orange:#F85A40;--gray-l:#CACCD1;--line:rgba(255,255,255,.14);--glass:rgba(255,255,255,.07);--c:#037EF3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy)}
+body{margin:0;min-height:100vh;color:#fff;font-family:Lato,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--navy-2),var(--navy) 600px)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 76px) env(safe-area-inset-left)}
+.stripe{height:5px;background:linear-gradient(90deg,#037EF3 0 20%,#F85A40 20% 36%,#FFC845 36% 52%,#00C16E 52% 68%,#0CB9C1 68% 84%,#7552CC 84% 100%)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(6,26,58,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .t{flex:1;min-width:0}
+header .k{font-size:10px;font-weight:900;letter-spacing:.24em;color:#4aa8ff}
+header .n{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--gray-l)}
+.net i{width:10px;height:10px;border-radius:50%;background:#7b8394}
+.net.on i{background:var(--green);box-shadow:0 0 8px var(--green)} .net.bad i{background:var(--orange)}
+.pend{font-size:11px;font-weight:900;color:var(--yellow);opacity:0;transition:opacity .15s} .pend.on{opacity:1}
+main{padding:12px 12px 20px;display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}
+.sec{border-radius:16px;background:var(--glass);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-l);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > .grow{flex:1}
+button{font-family:inherit}
+.b{border:0;border-radius:12px;padding:12px 14px;font-weight:900;font-size:15px;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;line-height:1.1;touch-action:manipulation}
+.b:active{transform:translateY(1px)} .b:disabled{opacity:.35}
+.b.y{background:var(--yellow);color:var(--navy)} .b.bl{background:var(--blue)} .b.g{background:var(--green)} .b.o{background:var(--orange)}
+.b.big{padding:16px 18px;font-size:18px;border-radius:14px}
+.b.full{width:100%}
+.b.sm{padding:8px 10px;font-size:13px;border-radius:10px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--c);font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.q{font-size:17px;font-weight:700;line-height:1.4}
+.ans{border-radius:14px;background:rgba(255,200,69,.14);box-shadow:inset 0 0 0 2px var(--yellow);padding:12px;font-size:22px;font-weight:900;color:var(--yellow);line-height:1.25}
+.ans small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-l);margin-bottom:4px}
+.timer{display:flex;align-items:center;gap:10px}
+.timer .num{font-size:34px;font-weight:900;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
+.timer .num.low{color:var(--orange)}
+.banner{border-radius:14px;padding:12px;font-weight:900;font-size:18px;text-align:center;background:var(--c);color:#fff}
+.banner.dark{color:var(--navy)}
+.jt{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-radius:12px;padding:8px 8px 8px 12px;background:rgba(255,255,255,.05);border-left:5px solid var(--c)}
+.jt .nm{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt .nm small{display:block;font-weight:700;color:var(--gray-l);font-size:12px}
+.jt.buzz{background:rgba(255,255,255,.16);box-shadow:0 0 0 2px var(--c)}
+.jt .st{font-weight:900;font-size:13px;padding:0 6px}
+.grid{display:grid;gap:5px}
+.cat{font-size:10px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.1;padding:6px 2px;border-radius:8px;background:var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:42px}
+.tile{border:0;border-radius:8px;padding:11px 0;font-weight:900;font-size:15px;color:#fff;background:var(--c);position:relative}
+.tile.u{background:rgba(255,255,255,.05);color:rgba(255,255,255,.2)}
+.tile .dd{position:absolute;top:1px;right:3px;font-size:10px;color:var(--yellow)}
+.sc{display:flex;gap:6px;flex-wrap:wrap}
+.sc div{flex:1;min-width:30%;border-radius:10px;padding:6px 8px;background:rgba(255,255,255,.06);border-top:4px solid var(--c);font-weight:900;font-size:13px}
+.sc div b{display:block;font-size:18px}
+input.in,textarea.in{width:100%;font-family:inherit;font-weight:700;font-size:17px;padding:11px 12px;border-radius:12px;border:2px solid transparent;background:#fff;color:var(--navy);outline:none}
+input.in:focus,textarea.in:focus{border-color:var(--yellow)}
+input.num{width:110px}
+.bar{position:relative;height:30px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c);opacity:.75}
+.bar span{position:relative;display:flex;justify-content:space-between;padding:0 10px;line-height:30px;font-weight:900;font-size:14px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;letter-spacing:.16em;background:#fff;color:var(--navy);border-radius:7px;padding:3px 8px;font-size:16px}
+.muted{color:var(--gray-l);font-size:13px;font-weight:700;line-height:1.4}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(6,26,58,.96);border-top:1px solid var(--line)}
+.tabs button{border:0;border-radius:12px;padding:9px 0 7px;background:none;color:var(--gray-l);font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:20px}
+.tabs button.on{background:rgba(3,126,243,.25);color:#fff}
+.msg{padding:40px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.msg h2{margin:0;font-size:22px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <div class="t"><div class="k">AIESEC · TELECOMANDĂ</div><div class="n" id="h-title">Jeopardy</div></div>
+  <div class="pend" id="pend">trimis…</div>
+  <div class="net" id="net"><i></i><span id="net-txt">offline</span></div>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs">
+  <button data-tab="game" class="on"><span>🎮</span>Joc</button>
+  <button data-tab="teams"><span>👥</span>Echipe</button>
+  <button data-tab="public"><span>📣</span>Public</button>
+  <button data-tab="more"><span>⚙️</span>Altele</button>
+</nav>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+const P = new URLSearchParams(location.search);
+const room = String(P.get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+const KEY = String(new URLSearchParams(location.hash.slice(1)).get("k") || P.get("k") || "");
+const bIdx = Math.max(0, Math.min(BROKERS.length - 1, parseInt(P.get("b") || "0", 10) || 0));
+const brokerUrl = P.get("bu") || BROKERS[bIdx];
+const T = s => `aiesec-jeopardy/v2/${room}/${s}`;
+const $ = id => document.getElementById(id);
+let client = null, connected = false, ever = false, vm = null, vmAt = 0, pub = null, bad = false, tab = "game", lastBuzz = null, pendT = null, draftSaid = "";
+const ui = { sig:"" };
+
+/* ---------- crypto (AES-GCM, key = SHA-256 of the secret in the link) ---------- */
+let keyP = null;
+function key(){
+  if(!keyP) keyP = (async () => {
+    const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(KEY));
+    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  })();
+  return keyP;
+}
+const b64 = u8 => { let s = ""; for(let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function enc(obj){
+  const k = await key(), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:"AES-GCM", iv }, k, new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out);
+}
+async function dec(str){
+  const k = await key(), u = unb64(str);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:"AES-GCM", iv:u.subarray(0, 12) }, k, u.subarray(12))));
+}
+const nonce = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+async function cmd(c, args){
+  if(!client || !connected){ alert("Telecomanda nu e conectată."); return; }
+  try{ client.publish(T("rc/cmd"), await enc({ cmd:c, args:args || {}, n:nonce(), t:Date.now() }), { qos:1 }); }catch(e){ return; }
+  $("pend").classList.add("on"); clearTimeout(pendT); pendT = setTimeout(() => $("pend").classList.remove("on"), 1500);
+  try{ navigator.vibrate && navigator.vibrate(15); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs || {})){
+    if(k === "class") e.className = v; else if(k === "text") e.textContent = v; else if(k === "c") e.style.setProperty("--c", v);
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2), v); else if(v === true) e.setAttribute(k, ""); else if(v !== false && v != null) e.setAttribute(k, v);
+  }
+  for(const c of kids.flat()){ if(c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+const B = (label, cls, fn, dis) => h("button", { class:"b " + (cls || ""), disabled:!!dis, onclick:fn }, label);
+const sec = (title, ...kids) => h("div", { class:"sec" }, title ? h("h3", {}, title) : null, ...kids);
+const teamC = i => (vm && vm.teams[i] && vm.teams[i].c) || "#037EF3";
+const teamN = i => (vm && vm.teams[i] && vm.teams[i].n) || ("Echipa " + (i + 1));
+function setNet(){
+  $("net").classList.toggle("on", connected && !bad && !!vm); $("net").classList.toggle("bad", bad || (!connected && ever));
+  $("net-txt").textContent = bad ? "cheie greșită" : !connected ? (ever ? "reconectare…" : "offline") : (vm ? (pub && pub.mode === "offline" ? "laptop offline" : "conectat") : "aștept laptopul…");
+}
+
+/* ---------- connection ---------- */
+function connect(){
+  if(!room || !KEY){ message("Link incomplet", "Scanează din nou codul QR al telecomenzii de pe laptop (Buzzere → Telecomanda prezentatorului)."); return; }
+  if(!window.crypto || !crypto.subtle){ message("Browser nepotrivit", "Deschide linkul în Chrome sau Safari, pe https."); return; }
+  if(!window.mqtt){ message("Nu s-a putut încărca pagina", "Verifică internetul și reîncarcă."); return; }
+  message("Mă conectez…", "Cod joc: " + room);
+  client = mqtt.connect(brokerUrl, { clientId:"rc-" + nonce().slice(0, 10), clean:true, keepalive:20, reconnectPeriod:1500, connectTimeout:9000 });
+  client.on("connect", () => { connected = ever = true; client.subscribe([T("rc/state"), T("state")], { qos:1 }); setNet(); if(!vm) message("Aștept laptopul…", "Buzzerele trebuie să fie pornite în joc."); });
+  ["close", "offline"].forEach(ev => client.on(ev, () => { connected = false; setNet(); }));
+  client.on("error", () => {});
+  client.on("message", async (t, m) => {
+    if(t === T("state")){ try{ pub = JSON.parse(m.toString()); }catch(e){} setNet(); return; }
+    if(t !== T("rc/state")) return;
+    try{ const v = await dec(m.toString()); bad = false; vm = v; vmAt = Date.now(); }
+    catch(e){ bad = true; setNet(); message("Cheie greșită", "Telecomanda are o cheie veche. Pe laptop: Buzzere → Telecomanda prezentatorului → scanează din nou codul QR."); return; }
+    $("pend").classList.remove("on");
+    const bz = vm.clue ? vm.clue.buzz : null;
+    if(bz != null && bz !== lastBuzz){ try{ navigator.vibrate && navigator.vibrate([80, 40, 80]); }catch(e){} }
+    lastBuzz = bz;
+    setNet(); render();
+  });
+}
+function message(title, sub){ const m = $("main"); m.innerHTML = ""; m.append(h("div", { class:"msg" }, h("h2", {}, title), h("div", { class:"muted" }, sub))); ui.sig = ""; }
+
+/* ---------- local timer ---------- */
+function timerLeft(){ if(!vm || !vm.timer) return 0; const t = vm.timer; return t.run ? Math.max(0, t.left - (Date.now() - vmAt) / 1000) : t.left; }
+setInterval(() => document.querySelectorAll("[data-timer]").forEach(e => { const l = Math.ceil(timerLeft()); e.textContent = l; e.classList.toggle("low", l <= 5); }), 200);
+
+/* ---------- render ---------- */
+function render(){
+  if(!vm || bad) return;
+  $("h-title").textContent = vm.title || "Jeopardy";
+  // don't rebuild while the user types
+  const ae = document.activeElement;
+  if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") && ae.closest("#main")){ ui.dirty = true; return; }
+  ui.dirty = false;
+  const m = $("main"), y = window.scrollY; m.innerHTML = "";
+  overlays(m);
+  if(tab === "game") game(m); else if(tab === "teams") teams(m); else if(tab === "public") publicTab(m); else more(m);
+  window.scrollTo(0, y);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if(ui.dirty) render(); }, 50));
+function overlays(m){
+  if(vm.rules >= 0) m.append(h("div", { class:"banner", c:"#7552CC" }, `📜 Reguli pe ecran · pagina ${vm.rules + 1}`,
+    h("div", { class:"row", style:"justify-content:center;margin-top:8px" }, B("◂", "", () => cmd("rules", { action:"prev" })), B("▸", "y", () => cmd("rules", { action:"next" })), B("Închide", "", () => cmd("rules", { action:"close" })))));
+  if(vm.lb) m.append(h("div", { class:"banner dark", c:"#FFC845" }, "🏆 Clasamentul publicului e pe ecran ", B("Închide", "sm", () => cmd("lb", { open:false }))));
+}
+function scores(){ return h("div", { class:"sc" }, vm.teams.map((t, i) => h("div", { c:t.c }, t.n, h("b", {}, String(t.s))))); }
+
+function game(m){
+  const s = vm.screen;
+  if(s === "home"){
+    m.append(sec("Start", h("div", { class:"muted" }, "Laptopul e pe ecranul de start."),
+      B(vm.started ? "▶ Continuă jocul (tabla)" : "▶ Începe jocul", "y big full", () => cmd("board")),
+      h("div", { class:"row" }, B("📜 Reguli", "grow", () => cmd("rules", { action:"open" })), B("🧪 Probă buzzere", "grow", () => cmd("test", { action:"open" })))));
+    m.append(sec("Scor", scores()));
+    return;
+  }
+  if(s === "test"){
+    const ok = new Set(vm.test.ok);
+    m.append(sec("🧪 Probă buzzere",
+      vm.teams.map((t, i) => h("div", { class:"jt", c:t.c }, h("div", { class:"nm" }, t.n, h("small", {}, `📱 ${t.ph} conectat${t.ph === 1 ? "" : "e"}`)), h("div", { class:"st" }, ok.has(i) ? "✓ merge" : "⏳"), h("div"))),
+      h("div", { class:"muted" }, `👋 ${vm.test.here} spectatori au salutat · 👀 ${vm.specs} conectați`),
+      h("div", { class:"row" }, B("🔊 Test sunet", "grow", () => cmd("test", { action:"sound" })), B("Gata ✓", "y grow", () => cmd("test", { action:"close" })))));
+    return;
+  }
+  if(s === "editor"){ m.append(sec("Editor", h("div", { class:"muted" }, "Laptopul e în editorul de întrebări. Telecomanda revine când ieși din editor."))); return; }
+  if(s === "dd") return ddView(m);
+  if(s === "clue") return clueView(m);
+  if(s === "final") return finalView(m);
+  boardView(m);
+}
+function boardView(m){
+  const bd = vm.board, n = bd.cats.length;
+  const grid = h("div", { class:"grid", style:`grid-template-columns:repeat(${n},1fr)` });
+  const CAT = ["#F85A40","#00C16E","#7552CC","#0CB9C1","#F48924","#FFC845","#037EF3","#52565E"];
+  bd.cats.forEach((c, ci) => grid.append(h("div", { class:"cat", c:CAT[ci % CAT.length] }, c || "—")));
+  bd.rows.forEach((row, ri) => row.forEach((x, ci) => {
+    if(!x){ grid.append(h("div")); return; }
+    grid.append(h("button", { class:"tile" + (x.u ? " u" : ""), c:CAT[ci % CAT.length], disabled:x.u, onclick:() => cmd("open", { b:vm.round, ci, ri }) }, String(x.v), x.dd && !x.u ? h("span", { class:"dd" }, "★") : null));
+  }));
+  m.append(sec(`${bd.name || "Tabla"} · atinge o căsuță`, grid, h("div", { class:"muted" }, "★ = Daily Double (îl vezi doar tu).")));
+  m.append(sec("Scor", scores(), h("div", { class:"row" }, B("↶ Undo", "grow", () => cmd("undo")))));
+  const nav = h("div", { class:"row" });
+  vm.rounds.forEach((r, i) => { if(i !== vm.round) nav.append(B("➜ " + r, "grow bl", () => { if(confirm(`Treci la ${r}?`)) cmd("round", { r:i }); })); });
+  if(vm.finalReady) nav.append(B("Final Jeopardy", "grow o", () => { if(confirm("Pornești Final Jeopardy?")) cmd("final"); }));
+  if(nav.childElementCount) m.append(sec("Runde", nav));
+}
+function ddView(m){
+  const d = vm.dd; let team = null;
+  const msg = h("div", { class:"muted" }, "Ce echipă a ales căsuța?");
+  const w = h("input", { class:"in num", type:"number", inputmode:"numeric", min:0, placeholder:"pariu" });
+  const btns = h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:`background:${t.c}`, onclick:e => {
+    team = i; [...btns.children].forEach(b => b.style.outline = ""); e.currentTarget.style.outline = "3px solid #fff";
+    msg.textContent = `${t.n} · scor ${t.s} · pariu maxim ${d.maxw[i]}`; w.focus();
+  }}, t.n)));
+  m.append(sec(`⭐ Daily Double · ${d.cat} · ${d.v}`, btns, msg, h("div", { class:"row" }, w,
+    B("Arată întrebarea", "y grow", () => { if(team == null){ msg.textContent = "Alege echipa"; return; } const x = parseInt(w.value, 10); if(isNaN(x) || x < 0){ msg.textContent = "Scrie pariul"; return; } cmd("ddGo", { team, wager:x }); })),
+    B("Anulează", "", () => cmd("ddCancel"))));
+}
+function clueView(m){
+  const c = vm.clue, a = c.aud || {};
+  const okT = Object.keys(c.judged).find(k => c.judged[k] === "ok");
+  m.append(h("div", { class:"row" }, h("span", { class:"pill", c:"#037EF3" }, c.cat), h("span", { class:"pill", c:c.dd ? "#7552CC" : "#52565E" }, c.dd ? `Daily Double · ${teamN(c.dd.team)} · ${c.dd.wager}` : String(c.v))));
+  if(c.buzz != null) m.append(h("div", { class:"banner", c:teamC(c.buzz) }, `⚡ ${teamN(c.buzz)} a apăsat prima`));
+  else if(okT != null) m.append(h("div", { class:"banner", c:"#00C16E" }, `✓ ${teamN(+okT)} a răspuns corect`));
+  m.append(sec(null, h("div", { class:"q" }, c.q || "—"), h("div", { class:"ans" }, h("small", {}, c.revealed ? "Răspuns (afișat pe ecran)" : "Răspuns · doar pentru tine"), c.a || "—")));
+  const t = vm.timer;
+  m.append(sec("Timp și buzzere",
+    h("div", { class:"timer" }, h("div", { class:"num", "data-timer":"1" }, String(Math.ceil(timerLeft()))),
+      B(t.run ? "⏸ Pauză" : (t.left <= 0 ? "↻ Repornește timpul" : "▶ Pornește timpul"), (t.run ? "" : "y ") + "big grow", () => cmd("timer"))),
+    h("div", { class:"muted" }, c.open ? "● Buzzerele echipelor sunt deschise" : (c.dd ? "Daily Double: fără buzzere" : "Buzzerele se deschid doar cât merge timpul.")),
+    h("div", { class:"row" }, B("👁 Arată răspunsul", "grow", () => cmd("reveal"), c.revealed), B("⟲ Resetează buzz", "grow", () => cmd("resetBuzz"), c.buzz == null))));
+  const list = c.dd ? [c.dd.team] : vm.teams.map((_, i) => i);
+  m.append(sec(`Jurizare · ${c.val} puncte`, list.map(i => {
+    const j = c.judged[i];
+    return h("div", { class:"jt" + (c.buzz === i ? " buzz" : ""), c:teamC(i) },
+      h("div", { class:"nm" }, teamN(i), h("small", {}, `scor ${vm.teams[i].s}` + (j ? (j === "ok" ? " · ✓ corect" : " · ✗ greșit") : ""))),
+      B("✓", "g big", () => cmd("judge", { team:i, ok:true }), !!j), B("✗", "o big", () => cmd("judge", { team:i, ok:false }), !!j));
+  }), h("div", { class:"muted" }, "După ✗, celelalte echipe pot fura: pornește din nou timpul.")));
+  audSection(m, c, a);
+  m.append(sec(null, h("div", { class:"row" },
+    B("↶ Undo", "grow", () => cmd("undo")),
+    B("Anulează", "grow", () => { if(confirm("Închizi întrebarea fără s-o marchezi ca jucată?")) cmd("cancel"); }, c.scored),
+    B("Înapoi la tablă ▸", "y grow", () => cmd("close")))));
+}
+function audSection(m, c, a){
+  const t = c.dd ? c.dd.team : c.buzz;
+  const okDone = Object.values(c.judged).includes("ok");
+  const voting = a.open && (a.mode === "help" || a.mode === "yesno");
+  const box = sec(`📣 Publicul · 👀 ${vm.specs}`);
+  if(a.mode === "help"){
+    if(a.open) box.append(h("div", { class:"q" }, `👥 Publicul scrie… ${a.secs}s · ${a.n} răspunsuri`), B("Închide votul", "y", () => cmd("audClose")));
+    else {
+      box.append(h("div", { class:"q" }, `👥 Publicul crede că… (${a.n} voturi, ${a.knew} au știut)`));
+      (a.top || []).forEach((g, k) => box.append(h("div", { class:"bar", c:["#FFC845", "#0CB9C1", "#7552CC"][k] }, h("i", { style:`width:${g.pct}%` }), h("span", {}, h("b", {}, `${k + 1}. ${g.label}`), h("b", {}, g.pct + "%")))));
+      if(!(a.top || []).length) box.append(h("div", { class:"muted" }, "Prea puține răspunsuri la fel."));
+      box.append(h("div", { class:"row" }, B(a.show ? "Ascunde pe ecran" : "Arată pe ecran", "grow", () => cmd("audToggle")), B("Închide", "grow", () => cmd("audClose"))));
+    }
+  } else if(a.mode === "yesno"){
+    const da = a.da || 0, nu = a.nu || 0, n = a.n || 0;
+    box.append(h("div", { class:"q" }, a.open ? `⚖️ Juriul sălii votează… ${a.secs}s · ${n} voturi` : (n ? (da > nu ? "Publicul spune DA" : nu > da ? "Publicul spune NU" : "Egalitate") : "Nimeni nu a votat")),
+      h("div", { class:"bar", c:"#00C16E" }, h("i", { style:`width:${n ? Math.round(100 * da / n) : 0}%` }), h("span", {}, h("b", {}, "✓ DA"), h("b", {}, String(da)))),
+      h("div", { class:"bar", c:"#F85A40" }, h("i", { style:`width:${n ? Math.round(100 * nu / n) : 0}%` }), h("span", {}, h("b", {}, "✗ NU"), h("b", {}, String(nu)))));
+    if(!a.open) box.append(h("div", { class:"muted" }, "Decizia e a ta: ✓ sau ✗ mai sus. La NU, pornește timpul ca celelalte echipe să fure."));
+    box.append(B(a.open ? "Închide votul" : "Închide", "y", () => cmd("audClose")));
+  } else if(a.mode === "buzz"){
+    if(a.ok) box.append(h("div", { class:"q" }, `🎉 ${a.ok.name} a răspuns corect (+3 ⭐)`), B("Închide", "", () => cmd("audClose")));
+    else if(a.winner) box.append(h("div", { class:"banner", c:"#FFC845", style:"color:#061A3A" }, `🙋 ${a.winner.name} răspunde`),
+      h("div", { class:"row" }, B("✓ Corect", "g big grow", () => cmd("specJudge", { ok:true })), B("✗ Greșit", "o big grow", () => cmd("specJudge", { ok:false }))));
+    else box.append(h("div", { class:"q" }, a.arm ? "🙋 Buzzerele publicului sunt deschise" : "🙋 Întrebarea e la public — pornește timpul"),
+      a.locked ? h("div", { class:"muted" }, `${a.locked} spectatori au greșit`) : "", B("Închide", "", () => cmd("audClose")));
+  } else {
+    const usedHelp = t != null && !vm.teams[t].help;
+    const said = h("input", { class:"in", maxlength:80, placeholder:"Ce a spus echipa? (opțional, apare pe telefoanele publicului)", value:draftSaid, oninput:e => draftSaid = e.target.value });
+    box.append(
+      B("👥 Ajutorul publicului" + (t != null ? " · " + teamN(t) + (usedHelp ? " (folosit)" : "") : ""), "full", () => cmd("help"), t == null || usedHelp || c.revealed || okDone),
+      h("div", { class:"muted" }, "⚖️ Juriul sălii: spectatorii văd răspunsul oficial 10 secunde și votează dacă răspunsul echipei e destul de aproape."),
+      said, B("⚖️ Votul publicului", "full", () => { cmd("yesno", { said:draftSaid.trim() }); draftSaid = ""; }),
+      B("🙋 Trece la public", "full", () => cmd("pub"), c.dd || c.revealed || c.buzz != null || okDone));
+  }
+  m.append(box);
+}
+function finalView(m){
+  const f = vm.fin;
+  m.append(h("div", { class:"row" }, h("span", { class:"pill", c:"#037EF3" }, "Final Jeopardy"), h("span", { class:"pill", c:"#52565E" }, f.cat)));
+  m.append(sec(null, h("div", { class:"q" }, f.q), h("div", { class:"ans" }, h("small", {}, "Răspunsul corect · doar pentru tine"), f.a || "—")));
+  if(f.step === "cat"){
+    const s = sec("Pariuri" + (f.phone ? " (de pe telefoane)" : ""));
+    vm.teams.forEach((t, i) => {
+      const got = f.gotW.includes(i);
+      const inp = h("input", { class:"in num", type:"number", inputmode:"numeric", min:0, max:f.max[i], placeholder:"manual" });
+      s.append(h("div", { class:"jt", c:t.c }, h("div", { class:"nm" }, t.n, h("small", {}, `scor ${t.s} · max ${f.max[i]} · ` + (got ? `pariu: ${f.wagers[i]}` : "fără pariu"))),
+        inp, B("OK", "sm", () => cmd("fin", { action:"wager", team:i, value:inp.value }))));
+    });
+    s.append(B("Arată întrebarea ▸", "y big full", () => cmd("fin", { action:"q" })), B("Anulează finala", "", () => { if(confirm("Închizi Final Jeopardy?")) cmd("fin", { action:"close" }); }));
+    m.append(s);
+  } else if(f.step === "q"){
+    const t = vm.timer;
+    m.append(sec("Timp", h("div", { class:"timer" }, h("div", { class:"num", "data-timer":"1" }, String(Math.ceil(timerLeft()))), B(t.run ? "⏸ Pauză" : "▶ Pornește timpul", (t.run ? "" : "y ") + "big grow", () => cmd("fin", { action:"timer" })))));
+    m.append(sec("Răspunsuri primite", vm.teams.map((tm, i) => h("div", { class:"jt", c:tm.c }, h("div", { class:"nm" }, tm.n, h("small", {}, f.gotA.includes(i) ? "„" + f.answers[i] + "”" : "✍️ scriu…")), h("div", { class:"st" }, `pariu ${f.wagers[i]}`), h("div"))),
+      B("Dezvăluie răspunsurile ▸", "y big full", () => cmd("fin", { action:"reveal" }))));
+  } else if(f.step === "reveal"){
+    const ti = f.order[f.idx], r = f.res[ti];
+    const s = sec(`Echipa ${f.idx + 1} din ${f.order.length}`,
+      h("div", { class:"banner", c:teamC(ti) }, teamN(ti)),
+      h("div", { class:"q" }, `Răspuns: ${f.answers[ti] || (f.phone ? "— fără răspuns —" : "(de pe foaie)")} · pariu ${f.wagers[ti]}`));
+    if(!f.shown) s.append(B("Arată răspunsul echipei", "y big full", () => cmd("fin", { action:"show" })));
+    else if(!r) s.append(h("div", { class:"row" }, B(`✓ +${f.wagers[ti]}`, "g big grow", () => cmd("fin", { action:"judge", ok:true })), B(`✗ −${f.wagers[ti]}`, "o big grow", () => cmd("fin", { action:"judge", ok:false }))));
+    else s.append(h("div", { class:"q" }, r === "ok" ? "✓ Corect" : "✗ Greșit"), B(f.idx < f.order.length - 1 ? "Următoarea echipă ▸" : "Clasamentul final 🏆", "y big full", () => cmd("fin", { action:"next" })));
+    s.append(B(f.official ? "Ascunde răspunsul corect de pe ecran" : "Arată răspunsul corect pe ecran", "", () => cmd("fin", { action:"official" })));
+    m.append(s, sec("Scor", scores()));
+  } else {
+    m.append(sec("🏆 Final", scores(), B("Înapoi la tablă", "y big full", () => cmd("fin", { action:"close" }))));
+  }
+}
+function teams(m){
+  m.append(sec("🔑 Codurile echipelor", h("div", { class:"muted" }, "Spune-le căpitanilor. Un telefon intrat într-o echipă nu mai poate schimba echipa."),
+    vm.teams.map((t, i) => h("div", { class:"jt", c:t.c }, h("div", { class:"nm" }, t.n, h("small", {}, `📱 ${t.ph} · scor ${t.s}` + (t.help ? " · 👥 disponibil" : " · 👥 folosit"))),
+      h("span", { class:"code" }, t.code),
+      B("⋯", "sm", () => {
+        const c = prompt(`${t.n}\n1 = cod nou\n2 = scoate toate telefoanele echipei`, "");
+        if(c === "1" && confirm(`Cod nou pentru ${t.n}? Telefoanele deja intrate rămân în echipă.`)) cmd("newCode", { team:i });
+        if(c === "2" && confirm(`Scoți toate telefoanele din ${t.n}? Vor trebui să intre din nou cu codul.`)) cmd("kick", { team:i });
+      })))));
+  m.append(sec("Scor", scores(), h("div", { class:"muted" }, "Corecturi de scor: pe laptop, click pe scor.")));
+}
+function publicTab(m){
+  m.append(sec(`👀 ${vm.specs} spectatori conectați`, h("div", { class:"muted" }, "Butoanele pentru public (ajutorul publicului, juriul sălii, trece la public) apar în tab-ul Joc, la fiecare întrebare.")));
+  const top = vm.specTop || [];
+  m.append(sec("⭐ Clasamentul publicului",
+    top.length ? top.map((s, k) => h("div", { class:"jt", c:["#FFC845", "#CACCD1", "#F48924", "#52565E", "#52565E"][k] }, h("div", { class:"nm" }, `${k + 1}. ${s.name}`), h("div", { class:"st" }, s.pts + " p"), h("div"))) : h("div", { class:"muted" }, "Încă niciun punct."),
+    B(vm.lb ? "Ascunde clasamentul de pe ecran" : "Arată clasamentul pe ecran", "y full", () => cmd("lb", { open:!vm.lb }))));
+}
+function more(m){
+  m.append(sec("Ecran", h("div", { class:"row" },
+    B("📜 Reguli", "grow", () => cmd("rules", { action:vm.rules >= 0 ? "close" : "open" })),
+    B("🧪 Probă buzzere", "grow", () => cmd("test", { action:"open" }), vm.screen === "clue" || vm.screen === "final"),
+    B(vm.sound ? "🔊 Sunet pornit" : "🔇 Sunet oprit", "grow", () => cmd("sound")))));
+  m.append(sec("Navigare", h("div", { class:"row" },
+    B("Tabla", "grow", () => cmd("board"), vm.screen === "clue" || vm.screen === "final"),
+    B("Ecran de start", "grow", () => cmd("home"), vm.screen === "clue" || vm.screen === "final"),
+    B("↶ Undo", "grow", () => cmd("undo")))));
+  m.append(sec("Despre", h("div", { class:"muted" }, `Cod joc ${room}. Comenzile sunt criptate; doar cine are acest link poate controla jocul. Nu-l trimite nimănui.`)));
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
+  tab = b.dataset.tab; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  render(); window.scrollTo(0, 0);
+});
+let wake = null;
+async function keepAwake(){ try{ if("wakeLock" in navigator && !wake && document.visibilityState === "visible"){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } }catch(e){} }
+document.addEventListener("pointerdown", keepAwake, { passive:true });
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ wake = null; keepAwake(); } });
+setNet(); connect();
+}
+</script>
+</body>
+</html>

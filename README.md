@@ -1,14 +1,16 @@
-# AIESEC Jeopardy · Buzzer
+# AIESEC Jeopardy · Buzzer și telecomandă
 
-Pagina de buzzer pentru telefoane folosită de jocul **AIESEC Jeopardy** (fișierul `AIESEC_Jeopardy.html`, care rulează pe laptopul prezentatorului).
+Paginile pentru telefoane folosite de jocul **AIESEC Jeopardy** (fișierul `AIESEC_Jeopardy.html`, care rulează pe laptopul prezentatorului).
 
-Adresa paginii: https://loxorbelka.github.io/aiesec-buzzer/
+- Buzzer (echipe și spectatori): https://loxorbelka.github.io/aiesec-buzzer/
+- Telecomanda prezentatorului: `remote.html` (se deschide doar din codul QR afișat în joc)
 
 ## Cum se folosește
 
 1. În joc, pe laptop: **📱 Buzzere → Pornește buzzerele**. Pe ecran apare un cod QR și un cod de 5 litere.
-2. Echipele scanează codul QR, își aleg echipa și țin pagina deschisă.
-3. Când pornește timpul întrebării, butonul se aprinde. Prima echipă care apasă câștigă, celelalte sunt blocate.
-4. Spectatorii scanează același cod și aleg „Sunt spectator”: trimit reacții live, ajută echipele (Ajutorul publicului), votează DA/NU și pot răspunde când întrebarea trece la public.
+2. Echipele scanează codul QR, aleg „Intru în echipă” și scriu codul secret al echipei (primit de la prezentator). Un telefon intrat într-o echipă nu mai poate schimba echipa.
+3. Spectatorii scanează același cod și aleg „Sunt spectator”: reacții live, ajutorul publicului, juriul sălii, întrebări pentru public și clasamentul spectatorilor.
+4. Când pornește timpul întrebării, butonul se aprinde. Câștigă reflexul: fiecare telefon măsoară cât de repede s-a apăsat după ce s-a aprins butonul, iar jocul compară apăsările sosite în aceeași fereastră de 0,3 secunde.
+5. Final Jeopardy se joacă de pe telefoane: pariul și răspunsul se trimit în secret.
 
-Telefoanele și laptopul comunică printr-un server MQTT public (broker.emqx.io, cu broker.hivemq.com și test.mosquitto.org ca rezervă). Pagina nu conține întrebările sau răspunsurile jocului.
+Telefoanele și laptopul comunică printr-un server MQTT public (broker.emqx.io, cu broker.hivemq.com și test.mosquitto.org ca rezervă). Paginile nu conțin întrebările jocului. Telecomanda primește întrebarea și răspunsul criptate (AES-GCM) cu o cheie care se află doar în codul QR al telecomenzii.
