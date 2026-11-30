@@ -17,6 +17,7 @@ html,body{margin:0;min-height:100%;color:#fff;font-family:Lato,system-ui,-apple-
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;transition:background-color .2s;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   user-select:none;-webkit-user-select:none}
+input{user-select:text;-webkit-user-select:text}
 .stripe{height:6px;flex:none;background:linear-gradient(90deg,#037EF3 0 20%,#F85A40 20% 36%,#FFC845 36% 52%,#00C16E 52% 68%,#0CB9C1 68% 84%,#7552CC 84% 100%)}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
 .brand{font-weight:900;letter-spacing:.28em;font-size:11px;color:#4aa8ff}
@@ -35,18 +36,24 @@ h2{margin:0;font-size:22px;font-weight:900;line-height:1.2}
   box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.25);text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team-btn:active{transform:translateY(2px)}
-.code-in{font-family:inherit;font-weight:900;font-size:30px;line-height:1;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:min(300px,100%);padding:14px;border-radius:16px;
+.team-btn.spec{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);text-transform:none;font-size:19px}
+.or{font-size:13px;font-weight:900;letter-spacing:.2em;color:var(--gray-l);text-transform:uppercase}
+.text-in{font-family:inherit;font-weight:900;font-size:22px;text-align:center;width:min(340px,100%);padding:14px;border-radius:16px;
   border:3px solid transparent;background:#fff;color:var(--navy);outline:none}
-.code-in:focus{border-color:var(--yellow)}
+.text-in:focus{border-color:var(--yellow)}
+.code-in{letter-spacing:.3em;text-transform:uppercase;font-size:30px;width:min(300px,100%)}
 .btn{border:0;border-radius:999px;padding:14px 26px;font-family:inherit;font-weight:900;font-size:16px;line-height:1;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
   background:var(--yellow);color:var(--navy)}
+.btn:disabled{opacity:.4}
 .who{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 18px;border-radius:999px;background:var(--c);font-weight:900;
   text-transform:uppercase;letter-spacing:.06em;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.25);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.who.spec{text-transform:none;letter-spacing:.02em}
 .buzzer{position:relative;width:min(76vw,50vh,400px);aspect-ratio:1;border-radius:50%;border:0;color:#fff;cursor:pointer;touch-action:manipulation;
   font-family:inherit;font-weight:900;font-size:clamp(30px,10vw,56px);line-height:1;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.25);
   background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),transparent 42%),var(--c);
   box-shadow:0 14px 0 rgba(0,0,0,.3),0 26px 50px rgba(0,0,0,.45),inset 0 -12px 0 rgba(0,0,0,.18);
   transition:transform .06s,box-shadow .06s,filter .25s}
+.buzzer.small{width:min(64vw,40vh,320px)}
 .buzzer.down{transform:translateY(10px);box-shadow:0 4px 0 rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.4),inset 0 -6px 0 rgba(0,0,0,.18)}
 .buzzer.idle{filter:grayscale(.9) brightness(.55)}
 .buzzer.live{animation:glow 1.1s infinite}
@@ -54,23 +61,37 @@ h2{margin:0;font-size:22px;font-weight:900;line-height:1.2}
 @keyframes glow{50%{box-shadow:0 14px 0 rgba(0,0,0,.3),0 0 70px var(--c),inset 0 -12px 0 rgba(0,0,0,.18)}}
 .buzzer.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.status{font-size:21px;font-weight:900;line-height:1.25;min-height:2.6em;max-width:360px}
-.status small{display:block;font-size:14px;font-weight:700;color:var(--gray-l);margin-top:6px}
-body.win{background:var(--yellow);color:var(--navy)}
-body.win .status small,body.win .net,body.win .foot,body.win .link{color:var(--navy)}
-body.win .who{box-shadow:0 0 0 3px #fff,0 6px 18px rgba(0,0,0,.2);color:#fff}
 .buzzer.won{background:radial-gradient(circle at 34% 28%,#fff,#f1f4fa 60%);color:var(--navy);text-shadow:none;
   box-shadow:0 14px 0 rgba(6,26,58,.25),0 0 0 10px var(--c),0 26px 60px rgba(6,26,58,.35);animation:popw .45s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes popw{from{transform:scale(.8)}to{transform:none}}
-body.late .buzzer{filter:grayscale(.9) brightness(.55)}
-.cd{font-weight:900;font-size:clamp(34px,11vw,64px);line-height:1;min-height:1em;font-variant-numeric:tabular-nums;color:var(--yellow);margin-top:-4px}
-.cd.low{color:var(--orange)}
-body.win .cd{color:var(--navy)}
+.status{font-size:21px;font-weight:900;line-height:1.25;min-height:2.6em;max-width:360px}
+.status small{display:block;font-size:14px;font-weight:700;color:var(--gray-l);margin-top:6px}
+.cd,.vcd{font-weight:900;font-size:clamp(34px,11vw,64px);line-height:1;min-height:1em;font-variant-numeric:tabular-nums;color:var(--yellow)}
+.vcd{font-size:clamp(26px,8vw,44px)}
+.cd.low,.vcd.low{color:var(--orange)}
 .flash{min-height:1.3em;font-weight:900;font-size:16px;color:var(--orange);opacity:0}
 .flash.show{animation:flash 1.6s ease forwards}
 @keyframes flash{0%,70%{opacity:1}100%{opacity:0}}
+body.win{background:var(--yellow);color:var(--navy)}
+body.win .status small,body.win .net,body.win .foot,body.win .link,body.win .sub{color:var(--navy)}
+body.win .who{box-shadow:0 0 0 3px #fff,0 6px 18px rgba(0,0,0,.2);color:#fff}
+body.win .cd,body.win .vcd{color:var(--navy)}
+body.late .buzzer{filter:grayscale(.9) brightness(.55)}
+.spec-main{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(420px,100%)}
+.q-text{font-size:17px;font-weight:700;line-height:1.4;background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;width:100%}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.vote{border:0;border-radius:22px;padding:30px 10px;font-family:inherit;font-weight:900;font-size:28px;color:#fff;cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 10px 24px rgba(0,0,0,.3)}
+.vote.da{background:var(--green)} .vote.nu{background:var(--orange)}
+.vote:active{transform:translateY(3px)}
+.react{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(420px,100%)}
+.react button{border:0;border-radius:20px;background:rgba(255,255,255,.1);font-size:40px;padding:14px 0;cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transition:transform .08s,background .15s}
+.react button.pop{animation:rpop .3s}
+@keyframes rpop{40%{transform:scale(1.25);background:rgba(255,200,69,.35)}}
+.big-msg{font-size:26px;font-weight:900;line-height:1.2}
 .link{background:none;border:0;color:var(--gray-l);text-decoration:underline;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px}
 .foot{font-size:12px;color:rgba(202,204,209,.6);padding:0 20px 14px;text-align:center}
+.hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){.buzzer.live{animation:none}}
 </style>
 </head>
@@ -84,7 +105,7 @@ body.win .cd{color:var(--navy)}
   <section class="screen" id="s-code">
     <h2>Introdu codul jocului</h2>
     <p class="sub">Îl vezi pe ecranul mare, sub codul QR.</p>
-    <input class="code-in" id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+    <input class="text-in code-in" id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
     <button class="btn" id="code-go">Intră</button>
   </section>
 
@@ -93,9 +114,19 @@ body.win .cd{color:var(--navy)}
     <p class="sub" id="wait-sub">Ține pagina deschisă.</p>
   </section>
 
-  <section class="screen" id="s-team">
-    <h2>Alege echipa ta</h2>
+  <section class="screen" id="s-role">
+    <h2>Cine ești?</h2>
     <div class="teams" id="teams"></div>
+    <div class="or">sau</div>
+    <div class="teams"><button class="team-btn spec" id="be-spec">👀 Sunt spectator</button></div>
+  </section>
+
+  <section class="screen" id="s-name">
+    <h2>Cum te cheamă?</h2>
+    <p class="sub">Numele apare pe ecran doar dacă răspunzi la o întrebare a publicului.</p>
+    <input class="text-in" id="name" maxlength="20" autocomplete="nickname" placeholder="Numele tău">
+    <button class="btn" id="name-go">Intră ca spectator</button>
+    <button class="link" id="name-back">Înapoi</button>
   </section>
 
   <section class="screen" id="s-buzz">
@@ -105,6 +136,13 @@ body.win .cd{color:var(--navy)}
     <div class="status" id="status"></div>
     <div class="flash" id="flash"></div>
     <button class="link" id="change">Schimbă echipa</button>
+  </section>
+
+  <section class="screen" id="s-spec">
+    <div class="who spec" id="spec-who"></div>
+    <div class="spec-main" id="spec-main"></div>
+    <div class="react" id="react"></div>
+    <button class="link" id="spec-change">Schimbă rolul</button>
   </section>
 </main>
 <div class="foot">Ține ecranul aprins și pagina deschisă pe tot jocul.</div>
@@ -132,6 +170,7 @@ safe-buffer/index.js:
 <script>
 {
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+const REACTIONS = ["👏", "🔥", "😂", "😱", "❤️", "🎉"];
 const P = new URLSearchParams(location.search);
 const clean = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
 let room = clean(P.get("r"));
@@ -142,10 +181,14 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
 };
 const cid = store.get("bz-cid") || (() => { const c = Math.random().toString(36).slice(2, 10); store.set("bz-cid", c); return c; })();
-let cdEnd = null;
-let client = null, connected = false, state = null, team = null, pressedQid = null, wonQid = null, wakeLock = null, everConnected = false;
+let client = null, connected = false, everConnected = false, state = null;
+let role = null, team = null, name = store.get("bz-name") || "";
+let naming = false;
+let pressedQid = null, wonQid = null, cdEnd = null, audEnd = null, specKey = "", sentHelp = null, pressedAud = null, wakeLock = null, lastReact = 0;
+const voted = {};
 const $ = id => document.getElementById(id);
 const T = s => `aiesec-jeopardy/v1/${room}/${s}`;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
 
 function show(id){ document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
 function setNet(){
@@ -153,11 +196,21 @@ function setNet(){
   n.classList.toggle("on", connected); n.classList.toggle("bad", !connected && everConnected);
   $("net-txt").textContent = connected ? "conectat" : (everConnected ? "se reconectează…" : "offline");
 }
-function loadTeam(){ const t = store.get("bz-team-" + room); team = t === null ? null : parseInt(t, 10); if(isNaN(team)) team = null; }
+function loadRole(){
+  const t = parseInt(store.get("bz-team-" + room), 10); team = isNaN(t) ? null : t;
+  const r = store.get("bz-role-" + room);
+  role = r === "team" || r === "spec" ? r : (team != null ? "team" : null);
+  if(role === "team" && team == null) role = null;
+}
+function setRole(r, t){
+  role = r; team = r === "team" ? t : null;
+  store.set("bz-role-" + room, r || ""); store.set("bz-team-" + room, r === "team" ? String(t) : "");
+  hello(); keepAwake(); render();
+}
 
 function connect(){
   if(!window.mqtt){ $("wait-title").textContent = "Nu s-a putut încărca pagina"; $("wait-sub").textContent = "Verifică internetul și reîncarcă."; show("s-wait"); return; }
-  loadTeam();
+  loadRole();
   show("s-wait"); $("wait-title").textContent = "Mă conectez…"; $("wait-sub").textContent = "Cod joc: " + room;
   client = mqtt.connect(brokerUrl, { clientId: "ph-" + cid + "-" + Math.random().toString(36).slice(2, 6), clean: true, keepalive: 20, reconnectPeriod: 1500, connectTimeout: 9000 });
   client.on("connect", () => {
@@ -170,12 +223,27 @@ function connect(){
   client.on("message", (t, m) => {
     if(t !== T("state")) return;
     try{ state = JSON.parse(m.toString()); }catch(e){ return; }
-    cdEnd = state && state.timer === "running" && typeof state.left === "number" ? Date.now() + state.left * 1000 : null;
+    if(!state || typeof state !== "object"){ state = null; return; }
+    const now = Date.now(), a = state.aud || {};
+    // a press is "pending" only until the host resolves the round; after that the phone may press again if buzzers reopen
+    if(state.winner != null || !state.arm) pressedQid = null;
+    if(a.mode !== "buzz" || a.winner || a.ok || !a.arm) pressedAud = null;
+    cdEnd = state.timer === "running" && typeof state.left === "number" ? now + state.left * 1000 : null;
+    audEnd = a.mode === "buzz" ? (a.timer === "running" ? now + (a.left || 0) * 1000 : null)
+                               : (a.open && typeof a.left === "number" ? now + a.left * 1000 : null);
     render();
   });
   setInterval(hello, 4000);
 }
-function hello(){ if(client && connected && team != null) client.publish(T("hello"), JSON.stringify({ team, cid }), { qos: 0 }); }
+function hello(){
+  if(!client || !connected) return;
+  if(role === "team" && team != null) client.publish(T("hello"), JSON.stringify({ team, cid }), { qos: 0 });
+  else if(role === "spec" && name) client.publish(T("hello"), JSON.stringify({ team: -1, spec: true, name, cid }), { qos: 0 });
+}
+function sendAud(o){ if(client && connected) client.publish(T("aud"), JSON.stringify(Object.assign({ cid }, o)), { qos: o.type === "react" ? 0 : 1 }); }
+
+const teamsList = () => (state && Array.isArray(state.teams)) ? state.teams : [];
+const teamName = i => (teamsList()[i] && teamsList()[i].n) || ("Echipa " + (i + 1));
 
 function render(){
   document.body.classList.remove("win", "late");
@@ -186,32 +254,52 @@ function render(){
     $("wait-sub").textContent = connected ? `Cod joc: ${room}. Dacă durează, verifică dacă buzzerele sunt pornite în joc și codul e corect.` : "Cod joc: " + room;
     return;
   }
-  const teams = Array.isArray(state.teams) ? state.teams : [];
+  const teams = teamsList();
   if(state.mode === "offline" && !teams.length){ show("s-wait"); $("wait-title").textContent = "Jocul nu e pornit"; $("wait-sub").textContent = "Așteaptă până pornește prezentatorul buzzerele."; return; }
-  if(team == null || team >= teams.length){ renderTeams(teams); show("s-team"); return; }
+  if(role === "team" && (team == null || team >= teams.length)) role = null;
+  if(role == null){ if(naming){ show("s-name"); return; } renderRole(teams); show("s-role"); return; }
+  if(role === "spec"){
+    if(!name){ show("s-name"); return; }
+    renderSpec(); tick(); return;
+  }
+  renderTeam(teams); tick();
+}
 
+function renderRole(teams){
+  const box = $("teams"); box.textContent = "";
+  teams.forEach((t, i) => {
+    const btn = el("button", "team-btn", t.n || ("Echipa " + (i + 1)));
+    btn.style.setProperty("--c", t.c || "#037EF3");
+    btn.addEventListener("click", () => setRole("team", i));
+    box.append(btn);
+  });
+  if(!teams.length) box.append(el("p", "sub", "Jocul nu are încă echipe."));
+}
+
+function renderTeam(teams){
   show("s-buzz");
   const me = teams[team];
   document.documentElement.style.setProperty("--c", me.c || "#037EF3");
   $("who").textContent = me.n || ("Echipa " + (team + 1));
   const b = $("buzzer"), st = $("status");
   b.className = "buzzer";
-  const name = i => (teams[i] && teams[i].n) || ("Echipa " + (i + 1));
   const locked = Array.isArray(state.locked) && state.locked.includes(team);
-  let label = "Buzz", html = "";
-  const say = (big, small) => { st.textContent = big; if(small){ const s = document.createElement("small"); s.textContent = small; st.append(s); } };
+  const aud = state.aud || {};
+  let label = "Buzz";
+  const say = (big, small) => { st.textContent = big; if(small){ st.append(el("small", "", small)); } };
 
   if(!connected){ b.classList.add("idle"); say("Se reconectează…", "Nu închide pagina."); }
   else if(state.mode === "offline"){ b.classList.add("idle"); say("Buzzerele sunt oprite", "Se pornesc din jocul de pe laptop. Lasă pagina deschisă."); }
   else if(state.mode === "clue"){
     if(state.ok != null){
       if(state.ok === team){ label = "Corect!"; b.classList.add("won"); document.body.classList.add("win"); say("Răspuns corect! ✓", "Punctele sunt ale voastre."); }
-      else { b.classList.add("idle"); say("✓ Răspuns corect", "A răspuns: " + name(state.ok)); }
+      else { b.classList.add("idle"); say("✓ Răspuns corect", "A răspuns: " + teamName(state.ok)); }
     } else if(state.winner === team){
       label = "Primii!"; b.classList.add("won"); document.body.classList.add("win"); say("Ați apăsat primii! 🎉", "Spuneți răspunsul.");
       if(wonQid !== state.qid){ wonQid = state.qid; navigator.vibrate && navigator.vibrate([120, 60, 120, 60, 220]); }
     } else if(state.winner != null){
-      label = "Prea târziu"; document.body.classList.add("late"); say("Prea târziu!", "Au apăsat primii: " + name(state.winner));
+      label = "Prea târziu"; document.body.classList.add("late"); say("Prea târziu!", "Au apăsat primii: " + teamName(state.winner));
+    } else if(aud.mode === "buzz"){ b.classList.add("idle"); label = "Public"; say("Întrebarea a trecut la public", "Echipele nu mai pot apăsa la întrebarea asta.");
     } else if(locked){
       b.classList.add("idle"); say("Echipa ta a răspuns deja", "Celelalte echipe mai pot încerca.");
     } else if(state.arm){
@@ -225,39 +313,139 @@ function render(){
   else if(state.mode === "final"){ b.classList.add("idle"); say("Final Jeopardy", "Scrieți pariul și răspunsul pe foaie."); }
   else { b.classList.add("idle"); say("Așteaptă întrebarea", "Butonul se aprinde când apare întrebarea."); }
   b.textContent = label;
-  tickCd();
 }
-function tickCd(){
-  const el = $("cd");
-  const show = cdEnd && state && state.mode === "clue" && state.arm && connected && team != null;
-  if(!show){ el.textContent = ""; return; }
-  const left = Math.max(0, Math.ceil((cdEnd - Date.now()) / 1000));
-  el.textContent = "⏱ " + left; el.classList.toggle("low", left <= 5);
-}
-setInterval(tickCd, 250);
 
-function renderTeams(teams){
-  const box = $("teams"); box.textContent = "";
-  teams.forEach((t, i) => {
-    const btn = document.createElement("button");
-    btn.className = "team-btn"; btn.style.setProperty("--c", t.c || "#037EF3"); btn.textContent = t.n || ("Echipa " + (i + 1));
-    btn.addEventListener("click", () => { team = i; store.set("bz-team-" + room, String(i)); hello(); keepAwake(); render(); });
-    box.append(btn);
-  });
-  if(!teams.length){ const p = document.createElement("p"); p.className = "sub"; p.textContent = "Jocul nu are încă echipe."; box.append(p); }
+/* ---------- spectator ---------- */
+function gameStatusText(){
+  if(!connected) return "Se reconectează…";
+  if(state.mode === "offline") return "Jocul nu e conectat acum.";
+  if(state.mode === "final") return "Final Jeopardy — ține pumnii echipei preferate!";
+  if(state.mode === "dd") return "Daily Double!";
+  if(state.mode === "clue"){
+    if(state.ok != null) return "✓ " + teamName(state.ok) + " a răspuns corect";
+    if(state.winner != null) return teamName(state.winner) + " răspunde…";
+    if(state.arm) return "Echipele pot apăsa acum!";
+    if(state.revealed) return "Răspunsul a fost arătat.";
+    if(state.timer === "expired") return "Timpul a expirat.";
+    return "Ascultă întrebarea…";
+  }
+  return "Așteaptă următoarea întrebare.";
 }
+function renderSpec(){
+  show("s-spec");
+  document.documentElement.style.setProperty("--c", "#037EF3");
+  $("spec-who").textContent = "👀 " + name;
+  const a = state.aud || { mode: "none" };
+  const main = $("spec-main");
+  let key, build, reactions = true, specWin = false;
+
+  if(a.mode === "help" && a.open){
+    reactions = false;
+    const sent = sentHelp === a.id;
+    key = `help:${a.id}:${sent}`;
+    build = () => {
+      main.append(el("h2", "", "👥 Ajutați " + (a.team ? a.team : "echipa") + "!"));
+      if(a.q) main.append(el("div", "q-text", a.q));
+      if(sent){ main.append(el("div", "big-msg", "Răspuns trimis ✓"), el("p", "sub", "Rezultatele apar pe ecranul mare.")); }
+      else {
+        const inp = el("input", "text-in"); inp.maxLength = 60; inp.placeholder = "Ce crezi că e răspunsul?";
+        const go = el("button", "btn", "Trimite");
+        const send = () => { const v = inp.value.trim(); if(!v) return; sendAud({ type: "help", id: a.id, text: v }); sentHelp = a.id; navigator.vibrate && navigator.vibrate(30); render(); };
+        go.addEventListener("click", send); inp.addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+        main.append(inp, go);
+      }
+      main.append(el("div", "vcd"));
+    };
+  } else if(a.mode === "yesno" && a.open){
+    reactions = false;
+    const v = voted[a.id] || "";
+    key = `yn:${a.id}:${v}`;
+    build = () => {
+      main.append(el("h2", "", "⚖️ Acceptăm răspunsul" + (a.team ? " echipei " + a.team : "") + "?"));
+      if(v){ main.append(el("div", "big-msg", v === "da" ? "Ai votat: DA ✓" : "Ai votat: NU ✗"), el("p", "sub", "Rezultatul apare pe ecranul mare.")); }
+      else {
+        const box = el("div", "votes");
+        [["da", "✓ DA"], ["nu", "✗ NU"]].forEach(([val, txt]) => {
+          const btn = el("button", "vote " + val, txt);
+          btn.addEventListener("click", () => { if(voted[a.id]) return; voted[a.id] = val; sendAud({ type: "vote", id: a.id, v: val }); navigator.vibrate && navigator.vibrate(30); render(); });
+          box.append(btn);
+        });
+        main.append(box);
+      }
+      main.append(el("div", "vcd"));
+    };
+  } else if(a.mode === "buzz"){
+    const lockedMe = Array.isArray(a.locked) && a.locked.includes(cid);
+    const pressed = pressedAud === a.id;
+    reactions = !!a.ok;
+    specWin = !!((a.ok && a.ok.cid === cid) || (!a.ok && a.winner && a.winner.cid === cid));
+    key = `bz:${a.id}:${!!a.arm}:${a.winner ? a.winner.cid : ""}:${a.ok ? a.ok.cid : ""}:${lockedMe}:${pressed}:${a.timer}:${connected}`;
+    build = () => {
+      const btn = el("button", "buzzer small");
+      let big, small, label = "Public";
+      if(a.ok){
+        if(a.ok.cid === cid){ document.body.classList.add("win"); btn.classList.add("won"); label = "Corect!"; big = "Corect! 🎉"; small = "Vino după premiu!"; }
+        else { btn.classList.add("idle"); big = "🎉 " + a.ok.name + " a răspuns corect"; small = "Așteaptă următoarea întrebare."; }
+      } else if(a.winner){
+        if(a.winner.cid === cid){ document.body.classList.add("win"); btn.classList.add("won"); label = "Tu!"; big = "Tu răspunzi! 🙋"; small = "Spune răspunsul cu voce tare.";
+          navigator.vibrate && navigator.vibrate([120, 60, 220]); }
+        else { btn.classList.add("idle"); label = "Prea târziu"; big = "Prea târziu!"; small = a.winner.name + " răspunde."; }
+      } else if(lockedMe){ btn.classList.add("idle"); big = "Ai răspuns deja"; small = "Alți spectatori mai pot încerca.";
+      } else if(a.arm){
+        if(pressed){ btn.classList.add("sent"); label = "Trimis"; big = "Trimis…"; small = "Verificăm cine a fost primul."; }
+        else { btn.classList.add("live"); label = "Apasă!"; big = "🙋 Întrebarea trece la public!"; small = "Primul care apasă răspunde."; }
+      } else if(a.timer === "expired"){ btn.classList.add("idle"); label = "Stop"; big = "Timpul a expirat ⏰"; small = "Nu se mai poate apăsa.";
+      } else { btn.classList.add("idle"); label = "Așteaptă"; big = "🙋 Întrebarea trece la public!"; small = "Butonul se aprinde când pornește timpul."; }
+      btn.textContent = label;
+      btn.addEventListener("pointerdown", e => {
+        e.preventDefault(); keepAwake();
+        const st = state.aud || {};
+        if(st.mode !== "buzz" || !st.arm || st.winner || st.ok || pressedAud === st.id || (Array.isArray(st.locked) && st.locked.includes(cid))){
+          btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); return;
+        }
+        pressedAud = st.id; sendAud({ type: "buzz", id: st.id, name }); navigator.vibrate && navigator.vibrate(35); render();
+      });
+      const s = el("div", "status", big); s.append(el("small", "", small));
+      main.append(btn, el("div", "vcd"), s);
+    };
+  } else {
+    const done = a.mode === "help" ? "Votul publicului s-a încheiat — rezultatele sunt pe ecran." : a.mode === "yesno" ? "Votul s-a încheiat — rezultatul e pe ecran." : "";
+    key = `none:${done}:${gameStatusText()}`;
+    build = () => {
+      main.append(el("h2", "", "Reacționează live! 👇"));
+      main.append(el("p", "sub", done || gameStatusText()));
+    };
+  }
+  if(key !== specKey){ specKey = key; main.textContent = ""; build(); }
+  document.body.classList.toggle("win", specWin);
+  $("react").classList.toggle("hidden", !reactions);
+}
+
+function tick(){
+  const now = Date.now();
+  const c = $("cd");
+  const showTeam = role === "team" && cdEnd && state && state.mode === "clue" && state.arm && connected;
+  if(showTeam){ const left = Math.max(0, Math.ceil((cdEnd - now) / 1000)); c.textContent = "⏱ " + left; c.classList.toggle("low", left <= 5); }
+  else c.textContent = "";
+  document.querySelectorAll(".vcd").forEach(v => {
+    if(!audEnd){ v.textContent = ""; return; }
+    const left = Math.max(0, Math.ceil((audEnd - now) / 1000));
+    v.textContent = "⏱ " + left; v.classList.toggle("low", left <= 5);
+  });
+}
+setInterval(tick, 250);
 
 function press(e){
   if(e){ e.preventDefault(); }
   keepAwake();
   const b = $("buzzer");
   b.classList.add("down"); setTimeout(() => b.classList.remove("down"), 120);
-  const ok = client && connected && state && state.mode === "clue" && state.arm && state.winner == null && state.ok == null
-          && !(Array.isArray(state.locked) && state.locked.includes(team)) && pressedQid !== state.qid;
+  const locked = !!(state && Array.isArray(state.locked) && state.locked.includes(team));
+  const ok = client && connected && state && state.mode === "clue" && state.arm && state.winner == null && state.ok == null && !locked && pressedQid !== state.qid;
   if(!ok){
     b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
     if(state && state.mode === "clue" && !state.arm && state.winner == null && state.ok == null && !state.revealed
-       && state.timer !== "expired" && !(Array.isArray(state.locked) && state.locked.includes(team))){
+       && state.timer !== "expired" && !locked && !(state.aud && state.aud.mode === "buzz")){
       const f = $("flash"); f.textContent = "Încă nu! Așteaptă să pornească timpul."; f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
     }
     return;
@@ -272,9 +460,29 @@ async function keepAwake(){
 }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible"){ wakeLock = null; keepAwake(); } });
 
+/* reactions */
+REACTIONS.forEach(r => {
+  const b = el("button", "", r); b.setAttribute("aria-label", "Reacție " + r);
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault(); keepAwake();
+    const now = Date.now(); if(now - lastReact < 200) return; lastReact = now;
+    sendAud({ type: "react", e: r });
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    navigator.vibrate && navigator.vibrate(10);
+  });
+  $("react").append(b);
+});
+
 $("buzzer").addEventListener("pointerdown", press);
 $("buzzer").addEventListener("keydown", e => { if(e.key === " " || e.key === "Enter") press(e); });
-$("change").addEventListener("click", () => { team = null; store.set("bz-team-" + room, ""); render(); });
+$("change").addEventListener("click", () => setRole(null));
+$("spec-change").addEventListener("click", () => { specKey = ""; setRole(null); });
+$("be-spec").addEventListener("click", () => { if(name){ specKey = ""; setRole("spec"); } else { naming = true; show("s-name"); $("name").focus(); } });
+const nameGo = () => { naming = false; name = $("name").value.trim().slice(0, 20) || "Spectator"; store.set("bz-name", name); specKey = ""; setRole("spec"); };
+$("name-go").addEventListener("click", nameGo);
+$("name").addEventListener("keydown", e => { if(e.key === "Enter") nameGo(); });
+$("name-back").addEventListener("click", () => { naming = false; role = null; render(); });
+$("name").value = name;
 const go = () => {
   const c = clean($("code").value); if(!c) return;
   room = c; const u = new URL(location.href); u.searchParams.set("r", room); history.replaceState(null, "", u);
