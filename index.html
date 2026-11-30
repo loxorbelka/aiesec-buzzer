@@ -102,6 +102,8 @@ html{background-color:#061A3A}
   background:var(--blue);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.25)}
 .role-btn small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:6px}
 .role-btn.spec{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.role-btn.star{background:rgba(255,200,69,.14);box-shadow:inset 0 0 0 2px var(--yellow);color:var(--yellow)}
+.who.star{background:var(--yellow);color:var(--navy)}
 .role-btn:active{transform:translateY(2px)}
 .err{min-height:1.4em;font-weight:900;font-size:16px;color:var(--orange)}
 .score{font-weight:900;font-size:15px;color:var(--gray-l)}
@@ -143,15 +145,16 @@ body.win .score,body.win .score b{color:var(--navy)}
     <h2>Cine ești?</h2>
     <div class="role-btns">
       <button class="role-btn" id="be-team">🎯 Intru în echipă<small>ai nevoie de codul echipei</small></button>
-      <button class="role-btn spec" id="be-spec">👀 Sunt spectator<small>reacții, voturi și întrebări pentru public</small></button>
+      <button class="role-btn spec" id="be-spec">👀 Sunt spectator<small>reacții, ajutorul publicului, întrebări pentru public</small></button>
+      <button class="role-btn star" id="be-star">⭐ Spectator cu stea<small>ai primit un cod de la prezentator</small></button>
     </div>
     <p class="sub" id="role-note"></p>
   </section>
   <section class="screen" id="s-join">
-    <h2>Codul echipei</h2>
-    <p class="sub">Îl primiți de la prezentator. După ce intri, telefonul rămâne în echipa asta până la sfârșitul jocului.</p>
+    <h2 id="join-title">Codul echipei</h2>
+    <p class="sub" id="join-sub">Îl primiți de la prezentator. După ce intri, telefonul rămâne în echipa asta până la sfârșitul jocului.</p>
     <input class="text-in code-in" id="tcode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••">
-    <button class="btn" id="join-go">Intră în echipă</button>
+    <button class="btn" id="join-go">Intră</button>
     <div class="err" id="join-err"></div>
     <button class="link" id="join-back">Înapoi</button>
   </section>
@@ -199,6 +202,7 @@ let joinPending = null;
 let pressedArm = null, wonQid = null, cdEnd = null, audEnd = null, finEnd = null, specKey = "", teamKey = "", sentHelp = null, pressedAud = null, wakeLock = null, lastReact = 0;
 let armSeen = { id:null, at:0 }, audArmSeen = { id:null, at:0 }, lockUntil = 0, testSent = false, waved = false;
 let finW = null, finA = null, finDraft = "";
+let joinMode = "team", privVote = null, voteEnd = null, wasStar = false, starNote = "";
 const voted = {};
 const $ = id => document.getElementById(id);
 const T = s => `aiesec-jeopardy/v2/${room}/${s}`;
@@ -211,6 +215,7 @@ function setNet(){
   $("net-txt").textContent = connected ? "conectat" : (everConnected ? "se reconectează…" : "offline");
 }
 const myTeam = () => { const m = state && state.members; return m && typeof m[cid] === "number" ? m[cid] : null; };
+const isStar = () => !!(state && Array.isArray(state.stars) && state.stars.includes(cid));
 const teamsList = () => (state && Array.isArray(state.teams)) ? state.teams : [];
 const teamName = i => (teamsList()[i] && teamsList()[i].n) || ("Echipa " + (i + 1));
 
@@ -248,6 +253,9 @@ function connect(){
     const mt = myTeam();
     if(mt != null){ wasMember = true; kickedNote = ""; screen = null; }
     else if(wasMember && state.mode !== "offline"){ wasMember = false; kickedNote = "Telefonul a fost scos din echipă de prezentator. Intră din nou cu codul echipei."; }
+    if(isStar()){ wasStar = true; starNote = ""; }
+    else if(wasStar && state.mode !== "offline"){ wasStar = false; starNote = "Prezentatorul a scos spectatorii cu stea. Acum ești spectator obișnuit."; }
+    if(privVote && ((a.id === privVote.id && !a.open) || (a.mode === "yesno" && a.id !== privVote.id) || Date.now() - privVote.at > 30000)){ privVote = null; voteEnd = null; }
     render();
   });
   setInterval(hello, 4000);
@@ -271,9 +279,30 @@ function joinTeam(){
   joinPending = setTimeout(() => { joinPending = null; resetJoinBtn(); $("join-err").textContent = "Jocul nu răspunde. Verifică dacă buzzerele sunt pornite pe laptop."; }, 7000);
   pub("join", { code });
 }
-function resetJoinBtn(){ $("join-go").disabled = false; $("join-go").textContent = "Intră în echipă"; }
+function resetJoinBtn(){ $("join-go").disabled = false; $("join-go").textContent = "Intră"; }
+function openJoin(mode){
+  joinMode = mode; screen = "join"; $("join-err").textContent = ""; $("tcode").value = "";
+  $("join-title").textContent = mode === "star" ? "⭐ Codul pentru spectatori cu stea" : "Codul echipei";
+  $("join-sub").textContent = mode === "star" ? "L-ai primit personal de la prezentator. Spectatorii cu stea votează DA/NU când prezentatorul cere votul publicului."
+    : "Îl primiți de la prezentator. După ce intri, telefonul rămâne în echipa asta până la sfârșitul jocului.";
+  render(); setTimeout(() => $("tcode").focus(), 50);
+}
 function onReply(d){
+  if(d.type === "vote"){
+    if(!privVote || privVote.id !== d.id){
+      privVote = Object.assign({ at:Date.now() }, d); voteEnd = Date.now() + (+d.left || 0) * 1000; specKey = ""; vib(60); render();
+    }
+    return;
+  }
   if(d.type !== "join") return;
+  if(d.ok && d.star){
+    clearTimeout(joinPending); joinPending = null; resetJoinBtn();
+    if(!state) state = {};
+    state.stars = (state.stars || []).concat(state.stars && state.stars.includes(cid) ? [] : [cid]);
+    wasStar = true; starNote = ""; specChosen = true; store.set("bz-spec-" + room, "1"); specKey = "";
+    screen = name ? null : "name"; if(!name) setTimeout(() => $("name").focus(), 50);
+    vib([40, 40, 80]); hello(); keepAwake(); render(); return;
+  }
   clearTimeout(joinPending); joinPending = null; resetJoinBtn();
   if(d.ok){
     if(!state) state = {};
@@ -281,7 +310,8 @@ function onReply(d){
     wasMember = true; screen = null; specChosen = false; store.set("bz-spec-" + room, "");
     vib([40, 40, 80]); hello(); keepAwake(); render(); return;
   }
-  $("join-err").textContent = d.reason === "locked" ? `Telefonul e deja în ${teamName(d.team)} și nu poate schimba echipa.`
+  $("join-err").textContent = d.reason === "locked" ? `Telefonul e deja în ${teamName(d.team)} și nu poate schimba echipa sau rolul.`
+    : d.reason === "star" ? "Ești spectator cu stea, deci nu poți intra într-o echipă."
     : d.reason === "wait" ? "Prea multe încercări. Așteaptă un minut." : "Cod greșit. Verifică literele și cifrele.";
   vib(120);
 }
@@ -299,9 +329,9 @@ function render(){
   const mt = myTeam();
   if(mt != null && mt < teamsList().length){ renderTeam(mt); tick(); return; }
   if(screen === "join"){ show("s-join"); return; }
-  if(screen === "name"){ show("s-name"); return; }
+  if(screen === "name" || (isStar() && !name)){ show("s-name"); return; }
   if(state.mode === "offline" && !teamsList().length){ show("s-wait"); $("wait-title").textContent = "Jocul nu e pornit"; $("wait-sub").textContent = "Așteaptă până pornește prezentatorul buzzerele."; return; }
-  if(specChosen && name){ renderSpec(); tick(); return; }
+  if((specChosen || isStar()) && name){ renderSpec(); tick(); return; }
   $("role-note").textContent = kickedNote;
   show("s-role");
 }
@@ -488,9 +518,12 @@ function gameStatusText(){
 function renderSpec(){
   show("s-spec");
   document.documentElement.style.setProperty("--c", "#037EF3");
-  $("spec-who").textContent = "👀 " + name;
+  const star = isStar();
+  $("spec-who").textContent = star ? "⭐ " + name + " · cu stea" : "👀 " + name;
+  $("spec-who").classList.toggle("star", star);
+  $("spec-change").classList.toggle("hidden", star);
   const pts = state.sp && state.sp[cid];
-  $("spec-pts").classList.toggle("hidden", !pts); $("spec-pts").textContent = "⭐ " + (pts || 0) + (pts === 1 ? " punct" : " puncte") + " în clasamentul publicului";
+  $("spec-pts").classList.toggle("hidden", !pts); $("spec-pts").textContent = "🏅 " + (pts || 0) + (pts === 1 ? " punct" : " puncte") + " în clasamentul publicului";
   const a = state.aud || { mode: "none" };
   const main = $("spec-main");
   let key, build, reactions = true, specWin = false;
@@ -508,7 +541,7 @@ function renderSpec(){
     build = () => {
       main.append(el("h2", "", "👥 Ajutați " + (a.team ? a.team : "echipa") + "!"));
       if(a.q) main.append(el("div", "q-text", a.q));
-      if(sent){ main.append(el("div", "big-msg", "Răspuns trimis ✓"), el("p", "sub", "Rezultatele apar pe ecranul mare. Dacă ai știut, primești ⭐ 1 punct.")); }
+      if(sent){ main.append(el("div", "big-msg", "Răspuns trimis ✓"), el("p", "sub", "Rezultatele apar pe ecranul mare. Dacă ai știut, primești 🏅 1 punct.")); }
       else {
         const inp = el("input", "text-in"); inp.maxLength = 60; inp.placeholder = "Ce crezi că e răspunsul?";
         const go = el("button", "btn", "Trimite");
@@ -518,15 +551,16 @@ function renderSpec(){
       }
       main.append(el("div", "vcd"));
     };
-  } else if(a.mode === "yesno" && a.open){
+  } else if(a.mode === "yesno" && a.open && star){
     reactions = false;
-    const v = voted[a.id] || "";
-    key = `yn:${a.id}:${v}:${a.official || ""}:${a.said || ""}`;
+    const v = voted[a.id] || "", pv = privVote && privVote.id === a.id ? privVote : null;
+    key = `yn:${a.id}:${v}:${pv ? 1 : 0}`;
     build = () => {
-      main.append(el("h2", "", "⚖️ Juriul sălii"));
-      if(a.official){ const c = el("div", "card official"); c.append(el("div", "lbl", "Răspunsul oficial · nu-l spune nimănui!"), el("div", "val", a.official)); main.append(c); }
-      if(a.said){ const c = el("div", "card"); c.append(el("div", "lbl", "Ce a spus " + (a.team || "echipa")), el("div", "val", a.said)); main.append(c); }
-      main.append(el("p", "sub", (a.team ? "Răspunsul dat de " + a.team : "Răspunsul echipei") + " e destul de aproape de cel oficial?"));
+      main.append(el("h2", "", "⚖️ Juriul sălii ⭐"));
+      if(!pv){ main.append(el("p", "sub", "Primesc răspunsul oficial…")); return; }
+      { const c = el("div", "card official"); c.append(el("div", "lbl", "Răspunsul oficial · nu-l spune nimănui!"), el("div", "val", pv.official || "—")); main.append(c); }
+      if(pv.said){ const c = el("div", "card"); c.append(el("div", "lbl", "Ce a spus " + (pv.team || "echipa")), el("div", "val", pv.said)); main.append(c); }
+      main.append(el("p", "sub", (pv.team ? "Răspunsul dat de " + pv.team : "Răspunsul echipei") + " e destul de aproape de cel oficial?"));
       if(v){ main.append(el("div", "big-msg", v === "da" ? "Ai votat: DA ✓" : "Ai votat: NU ✗"), el("p", "sub", "Rezultatul apare pe ecranul mare.")); }
       else {
         const box = el("div", "votes");
@@ -539,6 +573,13 @@ function renderSpec(){
       }
       main.append(el("div", "vcd"));
     };
+  } else if(a.mode === "yesno" && a.open){
+    key = `yn-watch:${a.id}`;
+    build = () => {
+      main.append(el("h2", "", "⚖️ Juriul sălii votează"));
+      main.append(el("p", "sub", "Spectatorii cu stea decid dacă răspunsul " + (a.team ? "dat de " + a.team : "echipei") + " e destul de aproape de cel oficial. Tu poți reacționa 👇"));
+      main.append(el("div", "vcd"));
+    };
   } else if(a.mode === "buzz"){
     const lockedMe = Array.isArray(a.locked) && a.locked.includes(cid);
     const pressed = pressedAud && pressedAud === a.armId;
@@ -549,7 +590,7 @@ function renderSpec(){
       const btn = el("button", "buzzer small");
       let big, small, label = "Public";
       if(a.ok){
-        if(a.ok.cid === cid){ btn.classList.add("won"); label = "Corect!"; big = "Corect! 🎉 +3 ⭐"; small = "Ai intrat în clasamentul publicului."; }
+        if(a.ok.cid === cid){ btn.classList.add("won"); label = "Corect!"; big = "Corect! 🎉 +3 🏅"; small = "Ai intrat în clasamentul publicului."; }
         else { btn.classList.add("idle"); big = "🎉 " + a.ok.name + " a răspuns corect"; small = "Așteaptă următoarea întrebare."; }
       } else if(a.winner){
         if(a.winner.cid === cid){ btn.classList.add("won"); label = "Tu!"; big = "Tu răspunzi! 🙋"; small = "Spune răspunsul cu voce tare."; vib([120, 60, 220]); }
@@ -557,7 +598,7 @@ function renderSpec(){
       } else if(lockedMe){ btn.classList.add("idle"); big = "Ai răspuns deja"; small = "Alți spectatori mai pot încerca.";
       } else if(a.arm){
         if(pressed){ btn.classList.add("sent"); label = "Trimis"; big = "Trimis…"; small = "Verificăm cine a fost primul."; }
-        else { btn.classList.add("live"); label = "Apasă!"; big = "🙋 Întrebarea trece la public!"; small = "Primul care apasă răspunde. Corect = ⭐ 3 puncte."; }
+        else { btn.classList.add("live"); label = "Apasă!"; big = "🙋 Întrebarea trece la public!"; small = "Primul care apasă răspunde. Corect = 🏅 3 puncte."; }
       } else if(a.timer === "expired"){ btn.classList.add("idle"); label = "Stop"; big = "Timpul a expirat ⏰"; small = "Nu se mai poate apăsa.";
       } else { btn.classList.add("idle"); label = "Așteaptă"; big = "🙋 Întrebarea trece la public!"; small = "Butonul se aprinde când pornește timpul."; }
       btn.textContent = label;
@@ -577,10 +618,11 @@ function renderSpec(){
     };
   } else {
     const done = a.mode === "help" ? "Votul publicului s-a încheiat — rezultatele sunt pe ecran." : a.mode === "yesno" ? "Votul s-a încheiat — rezultatul e pe ecran." : "";
-    key = `none:${done}:${gameStatusText()}`;
+    key = `none:${done}:${gameStatusText()}:${starNote}`;
     build = () => {
       main.append(el("h2", "", "Reacționează live! 👇"));
       main.append(el("p", "sub", done || gameStatusText()));
+      if(starNote) main.append(el("p", "sub", starNote));
     };
   }
   if(key !== specKey){ specKey = key; main.textContent = ""; build(); }
@@ -599,8 +641,9 @@ function tick(){
   const fc = $("fin-cd");
   if(fc){ if(finEnd){ const left = Math.max(0, Math.ceil((finEnd - now) / 1000)); fc.textContent = "⏱ " + left; fc.classList.toggle("low", left <= 5); } else fc.textContent = ""; }
   document.querySelectorAll("#spec-main .vcd").forEach(v => {
-    if(!audEnd){ v.textContent = ""; return; }
-    const left = Math.max(0, Math.ceil((audEnd - now) / 1000));
+    const end = audEnd || voteEnd;
+    if(!end){ v.textContent = ""; return; }
+    const left = Math.max(0, Math.ceil((end - now) / 1000));
     v.textContent = "⏱ " + left; v.classList.toggle("low", left <= 5);
   });
 }
@@ -624,7 +667,8 @@ REACTIONS.forEach(r => {
   $("react").append(b);
 });
 
-$("be-team").addEventListener("click", () => { screen = "join"; $("join-err").textContent = ""; render(); setTimeout(() => $("tcode").focus(), 50); });
+$("be-team").addEventListener("click", () => openJoin("team"));
+$("be-star").addEventListener("click", () => openJoin("star"));
 $("join-go").addEventListener("click", joinTeam);
 $("tcode").addEventListener("keydown", e => { if(e.key === "Enter") joinTeam(); });
 $("join-back").addEventListener("click", () => { screen = null; render(); });

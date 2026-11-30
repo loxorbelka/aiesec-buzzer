@@ -292,13 +292,13 @@ function audSection(m, c, a){
     }
   } else if(a.mode === "yesno"){
     const da = a.da || 0, nu = a.nu || 0, n = a.n || 0;
-    box.append(h("div", { class:"q" }, a.open ? `⚖️ Juriul sălii votează… ${a.secs}s · ${n} voturi` : (n ? (da > nu ? "Publicul spune DA" : nu > da ? "Publicul spune NU" : "Egalitate") : "Nimeni nu a votat")),
+    box.append(h("div", { class:"q" }, a.open ? `⚖️ Votează spectatorii cu stea… ${a.secs}s · ${n} din ${a.stars} au votat` : (n ? (da > nu ? "⭐ Juriul spune DA" : nu > da ? "⭐ Juriul spune NU" : "Egalitate") : "Niciun spectator cu stea nu a votat")),
       h("div", { class:"bar", c:"#00C16E" }, h("i", { style:`width:${n ? Math.round(100 * da / n) : 0}%` }), h("span", {}, h("b", {}, "✓ DA"), h("b", {}, String(da)))),
       h("div", { class:"bar", c:"#F85A40" }, h("i", { style:`width:${n ? Math.round(100 * nu / n) : 0}%` }), h("span", {}, h("b", {}, "✗ NU"), h("b", {}, String(nu)))));
     if(!a.open) box.append(h("div", { class:"muted" }, "Decizia e a ta: ✓ sau ✗ mai sus. La NU, pornește timpul ca celelalte echipe să fure."));
     box.append(B(a.open ? "Închide votul" : "Închide", "y", () => cmd("audClose")));
   } else if(a.mode === "buzz"){
-    if(a.ok) box.append(h("div", { class:"q" }, `🎉 ${a.ok.name} a răspuns corect (+3 ⭐)`), B("Închide", "", () => cmd("audClose")));
+    if(a.ok) box.append(h("div", { class:"q" }, `🎉 ${a.ok.name} a răspuns corect (+3 🏅)`), B("Închide", "", () => cmd("audClose")));
     else if(a.winner) box.append(h("div", { class:"banner", c:"#FFC845", style:"color:#061A3A" }, `🙋 ${a.winner.name} răspunde`),
       h("div", { class:"row" }, B("✓ Corect", "g big grow", () => cmd("specJudge", { ok:true })), B("✗ Greșit", "o big grow", () => cmd("specJudge", { ok:false }))));
     else box.append(h("div", { class:"q" }, a.arm ? "🙋 Buzzerele publicului sunt deschise" : "🙋 Întrebarea e la public — pornește timpul"),
@@ -308,8 +308,8 @@ function audSection(m, c, a){
     const said = h("input", { class:"in", maxlength:80, placeholder:"Ce a spus echipa? (opțional, apare pe telefoanele publicului)", value:draftSaid, oninput:e => draftSaid = e.target.value });
     box.append(
       B("👥 Ajutorul publicului" + (t != null ? " · " + teamN(t) + (usedHelp ? " (folosit)" : "") : ""), "full", () => cmd("help"), t == null || usedHelp || c.revealed || okDone),
-      h("div", { class:"muted" }, "⚖️ Juriul sălii: spectatorii văd răspunsul oficial 10 secunde și votează dacă răspunsul echipei e destul de aproape."),
-      said, B("⚖️ Votul publicului", "full", () => { cmd("yesno", { said:draftSaid.trim() }); draftSaid = ""; }),
+      h("div", { class:"muted" }, `⚖️ Votează doar spectatorii cu stea (⭐ ${vm.stars.on} conectați): văd răspunsul oficial 10 secunde și decid dacă răspunsul echipei e destul de aproape.`),
+      said, B("⚖️ Votul publicului ⭐", "full", () => { cmd("yesno", { said:draftSaid.trim() }); draftSaid = ""; }),
       B("🙋 Trece la public", "full", () => cmd("pub"), c.dd || c.revealed || c.buzz != null || okDone));
   }
   m.append(box);
@@ -356,12 +356,20 @@ function teams(m){
         if(c === "1" && confirm(`Cod nou pentru ${t.n}? Telefoanele deja intrate rămân în echipă.`)) cmd("newCode", { team:i });
         if(c === "2" && confirm(`Scoți toate telefoanele din ${t.n}? Vor trebui să intre din nou cu codul.`)) cmd("kick", { team:i });
       })))));
+  m.append(sec("⭐ Spectatori cu stea", h("div", { class:"muted" }, "Dă codul doar celor aleși de tine. Doar ei votează DA/NU și văd răspunsul oficial în timpul votului."),
+    h("div", { class:"jt", c:"#FFC845" }, h("div", { class:"nm" }, "Spectatori cu stea", h("small", {}, `⭐ ${vm.stars.total} intrați · ${vm.stars.on} conectați acum`)),
+      h("span", { class:"code" }, vm.stars.code),
+      B("⋯", "sm", () => {
+        const c = prompt("Spectatori cu stea\n1 = cod nou\n2 = scoate toți spectatorii cu stea", "");
+        if(c === "1" && confirm("Cod nou pentru spectatorii cu stea? Cei deja intrați rămân.")) cmd("newStarCode");
+        if(c === "2" && confirm("Scoți toți spectatorii cu stea? Rămân spectatori obișnuiți.")) cmd("kickStars");
+      }))));
   m.append(sec("Scor", scores(), h("div", { class:"muted" }, "Corecturi de scor: pe laptop, click pe scor.")));
 }
 function publicTab(m){
-  m.append(sec(`👀 ${vm.specs} spectatori conectați`, h("div", { class:"muted" }, "Butoanele pentru public (ajutorul publicului, juriul sălii, trece la public) apar în tab-ul Joc, la fiecare întrebare.")));
+  m.append(sec(`👀 ${vm.specs} spectatori conectați · ⭐ ${vm.stars.on} cu stea`, h("div", { class:"muted" }, "Butoanele pentru public (ajutorul publicului, juriul sălii, trece la public) apar în tab-ul Joc, la fiecare întrebare.")));
   const top = vm.specTop || [];
-  m.append(sec("⭐ Clasamentul publicului",
+  m.append(sec("🏅 Clasamentul publicului",
     top.length ? top.map((s, k) => h("div", { class:"jt", c:["#FFC845", "#CACCD1", "#F48924", "#52565E", "#52565E"][k] }, h("div", { class:"nm" }, `${k + 1}. ${s.name}`), h("div", { class:"st" }, s.pts + " p"), h("div"))) : h("div", { class:"muted" }, "Încă niciun punct."),
     B(vm.lb ? "Ascunde clasamentul de pe ecran" : "Arată clasamentul pe ecran", "y full", () => cmd("lb", { open:!vm.lb }))));
 }
