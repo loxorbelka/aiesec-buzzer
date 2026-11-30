@@ -352,7 +352,7 @@ function renderTeam(team){
 }
 function buzzKey(team){
   const a = state.aud || {};
-  return JSON.stringify(["bz", state.mode, state.qid, state.winner, state.ok, (state.locked || []).includes(team), state.arm, state.armId === pressedArm,
+  return JSON.stringify(["bz", state.tb || null, state.mode, state.qid, state.winner, state.ok, (state.locked || []).includes(team), state.arm, state.armId === pressedArm,
     state.revealed, state.timer, a.mode, a.open, a.team, connected, state.test && (state.test.ok || []).includes(team), testSent]);
 }
 function applyWin(team){
@@ -376,9 +376,15 @@ function buildBuzz(team, main){
     else if(testSent){ b.classList.add("sent"); label = "Trimis"; say("Trimis…", "Verificăm pe ecranul mare."); }
     else { b.classList.add("live"); label = "Probă"; say("🧪 Probă: apasă o dată", "Să vedem pe ecran că telefonul vostru merge."); }
   }
+  else if(state.mode === "clue" && Array.isArray(state.tb) && !state.tb.includes(team)){
+    b.classList.add("idle"); label = "⚔️";
+    say("⚔️ Departajare", "Joacă doar " + state.tb.map(teamName).join(" și ") + ". Voi nu apăsați acum.");
+  }
   else if(state.mode === "clue"){
+    const tb = Array.isArray(state.tb);
     if(state.ok != null){
-      if(state.ok === team){ label = "Corect!"; b.classList.add("won"); say("Răspuns corect! ✓", "Punctele sunt ale voastre."); }
+      if(state.ok === team){ label = tb ? "🏆" : "Corect!"; b.classList.add("won"); say(tb ? "Ați câștigat departajarea! 🏆" : "Răspuns corect! ✓", tb ? "Felicitări!" : "Punctele sunt ale voastre."); }
+      else if(tb){ b.classList.add("idle"); say("⚔️ Departajarea s-a încheiat", "A câștigat: " + teamName(state.ok)); }
       else { b.classList.add("idle"); say("✓ Răspuns corect", "A răspuns: " + teamName(state.ok)); }
     } else if(state.winner === team){
       label = "Primii!"; b.classList.add("won"); say("Ați apăsat primii! 🎉", "Spuneți răspunsul.");
@@ -395,7 +401,7 @@ function buildBuzz(team, main){
     } else if(state.revealed){ b.classList.add("idle"); say("Răspunsul a fost arătat", "Așteaptă următoarea întrebare.");
     } else if(state.timer === "expired"){ b.classList.add("idle"); label = "Stop"; say("Timpul a expirat ⏰", "Nu se mai poate apăsa la întrebarea asta.");
     } else if(state.timer === "paused"){ b.classList.add("idle"); label = "Pauză"; say("Timpul e pe pauză", "Butonul se aprinde când pornește din nou.");
-    } else { b.classList.add("idle"); label = "Ascultă"; say("Ascultă întrebarea", "Nu apăsa înainte! Apăsarea prea devreme blochează butonul o jumătate de secundă."); }
+    } else { b.classList.add("idle"); label = "Ascultă"; say(tb ? "⚔️ Departajare! Ascultă întrebarea" : "Ascultă întrebarea", tb ? "Primul răspuns corect câștigă jocul. Nu apăsa înainte să pornească timpul." : "Nu apăsa înainte! Apăsarea prea devreme blochează butonul o jumătate de secundă."); }
   } else if(state.mode === "dd"){ b.classList.add("idle"); say("Daily Double", "Răspunde doar echipa care a ales căsuța."); }
   else { b.classList.add("idle"); say("Așteaptă întrebarea", "Butonul se aprinde când pornește timpul."); }
   b.textContent = label;
@@ -505,6 +511,11 @@ function gameStatusText(){
     return "Jocul s-a încheiat. Mulțumim!";
   }
   if(state.mode === "dd") return "Daily Double!";
+  if(state.mode === "clue" && Array.isArray(state.tb)){
+    if(state.ok != null) return "🏆 " + teamName(state.ok) + " câștigă departajarea!";
+    if(state.winner != null) return "⚔️ Departajare: " + teamName(state.winner) + " răspunde…";
+    return "⚔️ Departajare: " + state.tb.map(teamName).join(" vs ") + "!";
+  }
   if(state.mode === "clue"){
     if(state.ok != null) return "✓ " + teamName(state.ok) + " a răspuns corect";
     if(state.winner != null) return teamName(state.winner) + " răspunde…";

@@ -254,7 +254,8 @@ function ddView(m){
 function clueView(m){
   const c = vm.clue, a = c.aud || {};
   const okT = Object.keys(c.judged).find(k => c.judged[k] === "ok");
-  m.append(h("div", { class:"row" }, h("span", { class:"pill", c:"#037EF3" }, c.cat), h("span", { class:"pill", c:c.dd ? "#7552CC" : "#52565E" }, c.dd ? `Daily Double · ${teamN(c.dd.team)} · ${c.dd.wager}` : String(c.v))));
+  m.append(h("div", { class:"row" }, h("span", { class:"pill", c:c.tb ? "#F85A40" : "#037EF3" }, c.cat),
+    h("span", { class:"pill", c:c.dd ? "#7552CC" : "#52565E" }, c.tb ? c.tb.map(teamN).join(" vs ") : c.dd ? `Daily Double · ${teamN(c.dd.team)} · ${c.dd.wager}` : String(c.v))));
   if(c.buzz != null) m.append(h("div", { class:"banner", c:teamC(c.buzz) }, `⚡ ${teamN(c.buzz)} a apăsat prima`));
   else if(okT != null) m.append(h("div", { class:"banner", c:"#00C16E" }, `✓ ${teamN(+okT)} a răspuns corect`));
   m.append(sec(null, h("div", { class:"q" }, c.q || "—"), h("div", { class:"ans" }, h("small", {}, c.revealed ? "Răspuns (afișat pe ecran)" : "Răspuns · doar pentru tine"), c.a || "—")));
@@ -264,18 +265,21 @@ function clueView(m){
       B(t.run ? "⏸ Pauză" : (t.left <= 0 ? "↻ Repornește timpul" : "▶ Pornește timpul"), (t.run ? "" : "y ") + "big grow", () => cmd("timer"))),
     h("div", { class:"muted" }, c.open ? "● Buzzerele echipelor sunt deschise" : (c.dd ? "Daily Double: fără buzzere" : "Buzzerele se deschid doar cât merge timpul.")),
     h("div", { class:"row" }, B("👁 Arată răspunsul", "grow", () => cmd("reveal"), c.revealed), B("⟲ Resetează buzz", "grow", () => cmd("resetBuzz"), c.buzz == null))));
-  const list = c.dd ? [c.dd.team] : vm.teams.map((_, i) => i);
-  m.append(sec(`Jurizare · ${c.val} puncte`, list.map(i => {
+  const list = c.tb ? c.tb : c.dd ? [c.dd.team] : vm.teams.map((_, i) => i);
+  const tbDone = !!c.tb && okT != null;
+  m.append(sec(c.tb ? "Departajare · primul răspuns corect câștigă" : `Jurizare · ${c.val} puncte`, list.map(i => {
     const j = c.judged[i];
     return h("div", { class:"jt" + (c.buzz === i ? " buzz" : ""), c:teamC(i) },
       h("div", { class:"nm" }, teamN(i), h("small", {}, `scor ${vm.teams[i].s}` + (j ? (j === "ok" ? " · ✓ corect" : " · ✗ greșit") : ""))),
-      B("✓", "g big", () => cmd("judge", { team:i, ok:true }), !!j), B("✗", "o big", () => cmd("judge", { team:i, ok:false }), !!j));
-  }), h("div", { class:"muted" }, "După ✗, celelalte echipe pot fura: pornește din nou timpul.")));
-  audSection(m, c, a);
+      B("✓", "g big", () => cmd("judge", { team:i, ok:true }), !!j || tbDone), B("✗", "o big", () => cmd("judge", { team:i, ok:false }), !!j || tbDone));
+  }), h("div", { class:"muted" }, c.tb ? "Scorul nu se schimbă. Dacă toate echipele greșesc, treci la următoarea întrebare." : "După ✗, celelalte echipe pot fura: pornește din nou timpul."),
+    c.tb ? B("⚔️ Următoarea întrebare de departajare", "full", () => cmd("tbNext"), !c.tbMore || tbDone) : null));
+  if(!c.tb) audSection(m, c, a);
+  else if(a.mode === "yesno" || vm.stars.on) audSection(m, c, a);
   m.append(sec(null, h("div", { class:"row" },
     B("↶ Undo", "grow", () => cmd("undo")),
-    B("Anulează", "grow", () => { if(confirm("Închizi întrebarea fără s-o marchezi ca jucată?")) cmd("cancel"); }, c.scored),
-    B("Înapoi la tablă ▸", "y grow", () => cmd("close")))));
+    c.tb ? null : B("Anulează", "grow", () => { if(confirm("Închizi întrebarea fără s-o marchezi ca jucată?")) cmd("cancel"); }, c.scored),
+    B(c.tb ? "Înapoi la clasament ▸" : "Înapoi la tablă ▸", "y grow", () => cmd("close")))));
 }
 function audSection(m, c, a){
   const t = c.dd ? c.dd.team : c.buzz;
@@ -307,10 +311,10 @@ function audSection(m, c, a){
     const usedHelp = t != null && !vm.teams[t].help;
     const said = h("input", { class:"in", maxlength:80, placeholder:"Ce a spus echipa? (opțional, apare pe telefoanele publicului)", value:draftSaid, oninput:e => draftSaid = e.target.value });
     box.append(
-      B("👥 Ajutorul publicului" + (t != null ? " · " + teamN(t) + (usedHelp ? " (folosit)" : "") : ""), "full", () => cmd("help"), t == null || usedHelp || c.revealed || okDone),
+      c.tb ? null : B("👥 Ajutorul publicului" + (t != null ? " · " + teamN(t) + (usedHelp ? " (folosit)" : "") : ""), "full", () => cmd("help"), t == null || usedHelp || c.revealed || okDone),
       h("div", { class:"muted" }, `⚖️ Votează doar spectatorii cu stea (⭐ ${vm.stars.on} conectați): văd răspunsul oficial 10 secunde și decid dacă răspunsul echipei e destul de aproape.`),
       said, B("⚖️ Votul publicului ⭐", "full", () => { cmd("yesno", { said:draftSaid.trim() }); draftSaid = ""; }),
-      B("🙋 Trece la public", "full", () => cmd("pub"), c.dd || c.revealed || c.buzz != null || okDone));
+      c.tb ? null : B("🙋 Trece la public", "full", () => cmd("pub"), c.dd || c.revealed || c.buzz != null || okDone));
   }
   m.append(box);
 }
@@ -344,7 +348,17 @@ function finalView(m){
     s.append(B(f.official ? "Ascunde răspunsul corect de pe ecran" : "Arată răspunsul corect pe ecran", "", () => cmd("fin", { action:"official" })));
     m.append(s, sec("Scor", scores()));
   } else {
-    m.append(sec("🏆 Final", scores(), B("Înapoi la tablă", "y big full", () => cmd("fin", { action:"close" }))));
+    const s = sec("🏆 Final", scores());
+    if(f.tbWinner != null) s.append(h("div", { class:"banner", c:teamC(f.tbWinner) }, `⚔️ ${teamN(f.tbWinner)} a câștigat departajarea`));
+    if(f.tbTies){
+      if(!ui.tbSel) ui.tbSel = new Set(f.tbDefault);
+      s.append(h("div", { class:"muted" }, f.tbQs ? "⚔️ Departajare între (atinge ca să alegi):" : "⚔️ Nu ai întrebări de departajare. Adaugă-le în Editor → Final Jeopardy."),
+        h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:ui.tbSel.has(i) ? `background:${t.c}` : `box-shadow:inset 0 0 0 2px ${t.c}`,
+          onclick:() => { ui.tbSel.has(i) ? ui.tbSel.delete(i) : ui.tbSel.add(i); render(); } }, t.n))),
+        B("⚔️ Începe departajarea", "o big full", () => { cmd("tbStart", { teams:[...ui.tbSel] }); ui.tbSel = null; }, ui.tbSel.size < 2 || !f.tbQs));
+    }
+    s.append(B("Înapoi la tablă", "y big full", () => cmd("fin", { action:"close" })));
+    m.append(s);
   }
 }
 function teams(m){
