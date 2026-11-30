@@ -97,6 +97,8 @@ body.late .buzzer{filter:grayscale(.9) brightness(.55)}
 
 /* ---- v3 ---- */
 html{background-color:#061A3A}
+.who:not(.spec){color:var(--ink,#fff)}
+.buzzer:not(.won){color:var(--ink,#fff)}
 .role-btns{display:grid;gap:14px;width:min(420px,100%)}
 .role-btn{border:0;border-radius:20px;padding:22px 16px;font-family:inherit;font-weight:900;font-size:21px;color:#fff;cursor:pointer;
   background:var(--blue);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 8px 20px rgba(0,0,0,.25)}
@@ -215,6 +217,13 @@ function setNet(){
   $("net-txt").textContent = connected ? "conectat" : (everConnected ? "se reconectează…" : "offline");
 }
 const myTeam = () => { const m = state && state.members; return m && typeof m[cid] === "number" ? m[cid] : null; };
+function inkOn(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(String(hex || ""))) return "#fff";
+  const lum = x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+  const L = h => .2126 * lum(h.slice(1, 3)) + .7152 * lum(h.slice(3, 5)) + .0722 * lum(h.slice(5, 7));
+  const bg = L(hex), cr = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  return cr(bg, 1) >= 3 ? "#fff" : "#061A3A";   // white stays on AIESEC blue/orange/purple; navy on yellow, green, cerulean
+}
 const isStar = () => !!(state && Array.isArray(state.stars) && state.stars.includes(cid));
 const teamsList = () => (state && Array.isArray(state.teams)) ? state.teams : [];
 const teamName = i => (teamsList()[i] && teamsList()[i].n) || ("Echipa " + (i + 1));
@@ -341,6 +350,7 @@ function renderTeam(team){
   show("s-buzz");
   const me = teamsList()[team] || {};
   document.documentElement.style.setProperty("--c", me.c || "#037EF3");
+  document.documentElement.style.setProperty("--ink", inkOn(me.c || "#037EF3"));
   $("who").textContent = me.n || ("Echipa " + (team + 1));
   const sc = $("score"); sc.textContent = ""; if(typeof me.s === "number"){ sc.append("Scor: "); sc.append(el("b", "", String(me.s))); }
   const main = $("team-main");
@@ -529,6 +539,7 @@ function gameStatusText(){
 function renderSpec(){
   show("s-spec");
   document.documentElement.style.setProperty("--c", "#037EF3");
+  document.documentElement.style.setProperty("--ink", "#fff");
   const star = isStar();
   $("spec-who").textContent = star ? "⭐ " + name + " · cu stea" : "👀 " + name;
   $("spec-who").classList.toggle("star", star);

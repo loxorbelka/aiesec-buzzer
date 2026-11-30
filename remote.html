@@ -37,14 +37,14 @@ button{font-family:inherit}
 .b.big{padding:16px 18px;font-size:18px;border-radius:14px}
 .b.full{width:100%}
 .b.sm{padding:8px 10px;font-size:13px;border-radius:10px}
-.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--c);font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--c);color:var(--ink,#fff);font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .q{font-size:17px;font-weight:700;line-height:1.4}
 .ans{border-radius:14px;background:rgba(255,200,69,.14);box-shadow:inset 0 0 0 2px var(--yellow);padding:12px;font-size:22px;font-weight:900;color:var(--yellow);line-height:1.25}
 .ans small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-l);margin-bottom:4px}
 .timer{display:flex;align-items:center;gap:10px}
 .timer .num{font-size:34px;font-weight:900;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
 .timer .num.low{color:var(--orange)}
-.banner{border-radius:14px;padding:12px;font-weight:900;font-size:18px;text-align:center;background:var(--c);color:#fff}
+.banner{border-radius:14px;padding:12px;font-weight:900;font-size:18px;text-align:center;background:var(--c);color:var(--ink,#fff)}
 .banner.dark{color:var(--navy)}
 .jt{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-radius:12px;padding:8px 8px 8px 12px;background:rgba(255,255,255,.05);border-left:5px solid var(--c)}
 .jt .nm{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -52,7 +52,7 @@ button{font-family:inherit}
 .jt.buzz{background:rgba(255,255,255,.16);box-shadow:0 0 0 2px var(--c)}
 .jt .st{font-weight:900;font-size:13px;padding:0 6px}
 .grid{display:grid;gap:5px}
-.cat{font-size:10px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.1;padding:6px 2px;border-radius:8px;background:var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:42px}
+.cat{color:var(--ink,#fff);font-size:10px;font-weight:900;text-transform:uppercase;text-align:center;line-height:1.1;padding:6px 2px;border-radius:8px;background:var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:42px}
 .tile{border:0;border-radius:8px;padding:11px 0;font-weight:900;font-size:15px;color:#fff;background:var(--c);position:relative}
 .tile.u{background:rgba(255,255,255,.05);color:rgba(255,255,255,.2)}
 .tile .dd{position:absolute;top:1px;right:3px;font-size:10px;color:var(--yellow)}
@@ -136,7 +136,7 @@ async function cmd(c, args){
 function h(tag, attrs, ...kids){
   const e = document.createElement(tag);
   for(const [k, v] of Object.entries(attrs || {})){
-    if(k === "class") e.className = v; else if(k === "text") e.textContent = v; else if(k === "c") e.style.setProperty("--c", v);
+    if(k === "class") e.className = v; else if(k === "text") e.textContent = v; else if(k === "c"){ e.style.setProperty("--c", v); e.style.setProperty("--ink", inkOn(v)); }
     else if(k.startsWith("on")) e.addEventListener(k.slice(2), v); else if(v === true) e.setAttribute(k, ""); else if(v !== false && v != null) e.setAttribute(k, v);
   }
   for(const c of kids.flat()){ if(c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
@@ -144,6 +144,13 @@ function h(tag, attrs, ...kids){
 }
 const B = (label, cls, fn, dis) => h("button", { class:"b " + (cls || ""), disabled:!!dis, onclick:fn }, label);
 const sec = (title, ...kids) => h("div", { class:"sec" }, title ? h("h3", {}, title) : null, ...kids);
+function inkOn(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(String(hex || ""))) return "#fff";
+  const lum = x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+  const L = h => .2126 * lum(h.slice(1, 3)) + .7152 * lum(h.slice(3, 5)) + .0722 * lum(h.slice(5, 7));
+  const bg = L(hex), cr = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  return cr(bg, 1) >= 3 ? "#fff" : "#061A3A";   // white stays on AIESEC blue/orange/purple; navy on yellow, green, cerulean
+}
 const teamC = i => (vm && vm.teams[i] && vm.teams[i].c) || "#037EF3";
 const teamN = i => (vm && vm.teams[i] && vm.teams[i].n) || ("Echipa " + (i + 1));
 function setNet(){
@@ -243,7 +250,7 @@ function ddView(m){
   const d = vm.dd; let team = null;
   const msg = h("div", { class:"muted" }, "Ce echipă a ales căsuța?");
   const w = h("input", { class:"in num", type:"number", inputmode:"numeric", min:0, placeholder:"pariu" });
-  const btns = h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:`background:${t.c}`, onclick:e => {
+  const btns = h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:`background:${t.c};color:${inkOn(t.c)}`, onclick:e => {
     team = i; [...btns.children].forEach(b => b.style.outline = ""); e.currentTarget.style.outline = "3px solid #fff";
     msg.textContent = `${t.n} · scor ${t.s} · pariu maxim ${d.maxw[i]}`; w.focus();
   }}, t.n)));
@@ -353,7 +360,7 @@ function finalView(m){
     if(f.tbTies){
       if(!ui.tbSel) ui.tbSel = new Set(f.tbDefault);
       s.append(h("div", { class:"muted" }, f.tbQs ? "⚔️ Departajare între (atinge ca să alegi):" : "⚔️ Nu ai întrebări de departajare. Adaugă-le în Editor → Final Jeopardy."),
-        h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:ui.tbSel.has(i) ? `background:${t.c}` : `box-shadow:inset 0 0 0 2px ${t.c}`,
+        h("div", { class:"row" }, vm.teams.map((t, i) => h("button", { class:"b grow", style:ui.tbSel.has(i) ? `background:${t.c};color:${inkOn(t.c)}` : `box-shadow:inset 0 0 0 2px ${t.c}`,
           onclick:() => { ui.tbSel.has(i) ? ui.tbSel.delete(i) : ui.tbSel.add(i); render(); } }, t.n))),
         B("⚔️ Începe departajarea", "o big full", () => { cmd("tbStart", { teams:[...ui.tbSel] }); ui.tbSel = null; }, ui.tbSel.size < 2 || !f.tbQs));
     }
